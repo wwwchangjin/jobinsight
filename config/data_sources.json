@@ -1,0 +1,95 @@
+[
+  {
+    "name": "boss_zhipin",
+    "kind": "embedded_browser_collector",
+    "base_url": "https://www.zhipin.com/",
+    "terms_url": "https://www.zhipin.com/web/common/protocol/service",
+    "license_status": "pending",
+    "collection_allowed": false,
+    "llm_processing_allowed": true,
+    "display_allowed": true,
+    "dataset_type": "real_pending_authorization",
+    "requires_auth": true,
+    "notes": "Embedded boss-zhipin-scraper v2.4.0. License status is retained as source metadata. Local task execution is configured separately. The user confirmed third-party LLM processing and local JobInsight display for the currently stored recruitment data on 2026-11-13. This local display setting does not assert additional public internet publication rights.",
+    "checked_at": "2026-11-12T00:00:00+08:00"
+  },
+  {
+    "name": "gugudata_recruitment_demo",
+    "kind": "api_demo",
+    "base_url": "https://api.gugudata.com/employment/recruitment-positions/demo",
+    "terms_url": "https://www.gugudata.com/license",
+    "license_status": "confirmed",
+    "license_name": "Official development/demo scope",
+    "license_url": "https://www.gugudata.com/api/details/recruitmentpositions",
+    "collection_allowed": true,
+    "llm_processing_allowed": false,
+    "display_allowed": true,
+    "dataset_type": "authorized_demo",
+    "requires_auth": false,
+    "notes": "Fixed 10-record demo only. Formal filtering/pagination requires a paid AppKey and order authorization."
+  },
+  {
+    "name": "beijing_open_recruitment_jobs",
+    "kind": "government_open_data",
+    "base_url": "https://data.beijing.gov.cn/zyml/ajg/srlsbj/466e22a6b0314b4298864dcfb1a50803.htm",
+    "terms_url": "https://data.beijing.gov.cn/zyml/ajg/srlsbj/466e22a6b0314b4298864dcfb1a50803.htm",
+    "license_status": "confirmed",
+    "license_name": "北京市公共数据开放平台法律声明",
+    "license_url": "https://data.beijing.gov.cn/zyml/ajg/srlsbj/466e22a6b0314b4298864dcfb1a50803.htm",
+    "collection_allowed": false,
+    "requires_auth": true,
+    "notes": "Reuse is allowed with attribution. A1 loaded the registered userKey from .env, but the platform's documented /cms/web/api/{userKey}/{contentId} pattern returned HTTP 404 for this contentId; no Collector mapping is enabled.",
+    "checked_at": "2026-11-12T02:00:00+08:00"
+  },
+  {
+    "name": "jobonline",
+    "kind": "public_recruitment_website",
+    "base_url": "https://www.jobonline.cn/",
+    "robots_url": "https://www.jobonline.cn/robots.txt",
+    "license_status": "prohibited",
+    "collection_allowed": false,
+    "requires_auth": false,
+    "notes": "robots.txt says User-agent: * / Disallow: /. No automated collection adapter."
+  },
+  {
+    "name": "china_public_recruitment",
+    "kind": "public_recruitment_website",
+    "base_url": "http://job.mohrss.gov.cn/",
+    "robots_url": "http://job.mohrss.gov.cn/robots.txt",
+    "license_status": "pending",
+    "collection_allowed": false,
+    "requires_auth": false,
+    "notes": "Homepage and job HTML are public; robots is empty, but no API/reuse authorization was found."
+  },
+  {
+    "name": "china_national_talent",
+    "kind": "public_recruitment_website",
+    "base_url": "https://www.newjobs.com.cn/",
+    "robots_url": "https://www.newjobs.com.cn/robots.txt",
+    "license_status": "pending",
+    "collection_allowed": false,
+    "requires_auth": false,
+    "notes": "No public data API or explicit bulk reuse license found; HTTPS handshake also failed in the local verification environment."
+  },
+  {
+    "name": "tencent_careers",
+    "kind": "company_careers",
+    "base_url": "https://careers.tencent.com/",
+    "terms_url": "https://careers.tencent.com/m/zh-cn/termsservice.html",
+    "license_status": "prohibited",
+    "collection_allowed": false,
+    "requires_auth": false,
+    "notes": "Service agreement section 7.2.4 prohibits programmatic crawling of platform-related information/data."
+  },
+  {
+    "name": "bytedance_careers",
+    "kind": "company_careers",
+    "base_url": "https://jobs.bytedance.com/",
+    "robots_url": "https://jobs.bytedance.com/robots.txt",
+    "license_status": "pending",
+    "collection_allowed": false,
+    "requires_auth": false,
+    "notes": "robots allows public job paths, but this is not a reuse license; signed API/terms permission remains unconfirmed."
+  }
+]
+

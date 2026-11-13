@@ -1,0 +1,7 @@
+{
+  "local_execution_enabled": true,
+  "existing_json_processing_enabled": true,
+  "sequential_execution_only": true,
+  "overwrite_existing_outputs": false,
+  "stop_on_access_restriction": true
+}

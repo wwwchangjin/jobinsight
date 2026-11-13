@@ -1,0 +1,90 @@
+[
+  {
+    "job_id": "synthetic-b-software-001",
+    "title": "Python后端开发工程师",
+    "company": "合成软件实验室",
+    "salary": "18-28K·13薪",
+    "location": "演示市·创新区",
+    "tags_list": "3年以上 | 本科",
+    "job_link": "https://example.invalid/jobs/synthetic-b-software-001",
+    "skill_tags": ["Python", "Django"],
+    "jd": "任职要求：本科及以上学历，3年以上后端开发经验。熟练使用Python和Django，掌握MySQL及Git，具备团队协作能力。负责合成业务系统的接口开发与单元测试。"
+  },
+  {
+    "job_id": "synthetic-b-accounting-002",
+    "title": "财务会计",
+    "company": "合成财务服务中心",
+    "salary": "10-15K·13薪",
+    "location": "演示市·财智区",
+    "tags_list": "2年以上 | 本科",
+    "job_link": "https://example.invalid/jobs/synthetic-b-accounting-002",
+    "skill_tags": ["Excel", "金蝶财务软件"],
+    "jd": "岗位要求：本科及以上学历，2年以上财务工作经验；熟练使用Excel和金蝶财务软件；持有初级会计职称；具备沟通能力。负责合成账套的凭证审核和月度结账。"
+  },
+  {
+    "job_id": "synthetic-b-marketing-003",
+    "title": "市场营销专员",
+    "company": "合成品牌研究所",
+    "salary": "8-12K",
+    "location": "演示市·品牌区",
+    "tags_list": "1年以上 | 大专",
+    "job_link": "https://example.invalid/jobs/synthetic-b-marketing-003",
+    "skill_tags": ["市场调研", "数据分析"],
+    "jd": "大专及以上学历，1年以上市场相关经验。能够开展市场调研和数据分析，具备沟通协调能力。负责虚构品牌的活动策划与效果复盘。未要求职业证书。"
+  },
+  {
+    "job_id": "synthetic-b-hr-004",
+    "title": "人力资源专员",
+    "company": "合成人才服务站",
+    "salary": "9-13K",
+    "location": "演示市·人才区",
+    "tags_list": "3年以上 | 本科",
+    "job_link": "https://example.invalid/jobs/synthetic-b-hr-004",
+    "skill_tags": ["劳动合同管理", "Excel"],
+    "jd": "本科，3年以上人力资源工作经验。熟悉劳动合同管理，能够使用Excel，具备沟通能力。持有人力资源管理师证书者优先。负责合成人员档案与入离职手续。"
+  },
+  {
+    "job_id": "synthetic-b-teacher-005",
+    "title": "中学数学教师",
+    "company": "合成教育实验学校",
+    "salary": "10-16K",
+    "location": "演示市·教育区",
+    "tags_list": "2年以上 | 本科",
+    "job_link": "https://example.invalid/jobs/synthetic-b-teacher-005",
+    "skill_tags": ["课程设计", "多媒体教学"],
+    "jd": "本科及以上学历，2年以上中学教学经验，持有教师资格证。能够进行课程设计和多媒体教学，具备沟通能力。承担合成课程的备课、授课与作业反馈。"
+  },
+  {
+    "job_id": "synthetic-b-mechanical-006",
+    "title": "机械设计工程师",
+    "company": "合成装备技术中心",
+    "salary": "15-22K",
+    "location": "演示市·制造区",
+    "tags_list": "5年以上 | 本科",
+    "job_link": "https://example.invalid/jobs/synthetic-b-mechanical-006",
+    "skill_tags": ["SolidWorks", "AutoCAD"],
+    "jd": "本科，5年以上机械设计经验。熟练使用SolidWorks和AutoCAD，掌握机械制图，具备团队协作能力。负责虚构设备的结构设计与图纸维护。"
+  },
+  {
+    "job_id": "synthetic-b-logistics-007",
+    "title": "仓储物流主管",
+    "company": "合成物流演练中心",
+    "salary": "11-16K",
+    "location": "演示市·物流区",
+    "tags_list": "2年以上 | 大专",
+    "job_link": "https://example.invalid/jobs/synthetic-b-logistics-007",
+    "skill_tags": ["WMS", "Excel"],
+    "jd": "大专及以上学历，2年以上仓储管理经验。熟悉WMS和Excel，能够组织库存盘点，具备协调能力。持有叉车证。负责合成仓库的收发货安排。"
+  },
+  {
+    "job_id": "synthetic-b-design-008",
+    "title": "平面设计师",
+    "company": "合成视觉工作室",
+    "salary": "9-14K",
+    "location": "演示市·创意区",
+    "tags_list": "1年以上 | 大专",
+    "job_link": "https://example.invalid/jobs/synthetic-b-design-008",
+    "skill_tags": ["Photoshop", "Illustrator", "InDesign"],
+    "jd": "大专及以上学历，1年以上平面设计经验。熟练使用Photoshop、Illustrator和InDesign，具备审美能力。负责虚构宣传物料的版式设计，不要求职业证书。"
+  }
+]

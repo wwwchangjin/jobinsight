@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and local secrets
+.venv/
+.env
+.env.*
+!.env.example
+*.secret
+*.secrets
+config/settings.toml
+
+# Runtime data (keep directory placeholders and the small A0 evidence snapshot)
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db-*
+data/backups/
+data/imports/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Generated reports and experiment/runtime results stay local. Experiment source
+# code and synthetic fixtures remain versioned under experiments/, tests/ and
+# data/synthetic/.
+reports/
+results/
+
+# Frontend/build/editor
+frontend/node_modules/
+frontend/dist/
+build/
+dist/
+.vscode/
+.idea/
+.codex/
+.agents/
+
+# The embedded collector's upstream CI templates are not used by JobInsight.
+collectors/boss-zhipin-scraper/.github/
+# Omit the upstream donation QR from the vendored/public course repository.
+collectors/boss-zhipin-scraper/assets/reward-qr.png
+
+# Local temporary files
+*.tmp
+*.temp
+*.bak
+*.log
+~$*
+
+# OS
+Thumbs.db
+.DS_Store
+

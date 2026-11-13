@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "occupations": [
+    {
+      "occupation_category": "软件开发",
+      "keywords": [
+        {"keyword": "Python 开发", "slug": "python"},
+        {"keyword": "Java 开发", "slug": "java"}
+      ]
+    },
+    {
+      "occupation_category": "金融财会",
+      "keywords": [
+        {"keyword": "会计", "slug": "accounting"},
+        {"keyword": "财务专员", "slug": "finance-specialist"}
+      ]
+    },
+    {
+      "occupation_category": "市场营销",
+      "keywords": [
+        {"keyword": "市场专员", "slug": "marketing-specialist"},
+        {"keyword": "销售", "slug": "sales"}
+      ]
+    },
+    {
+      "occupation_category": "人力资源",
+      "keywords": [
+        {"keyword": "HR", "slug": "hr"},
+        {"keyword": "招聘专员", "slug": "recruiting-specialist"}
+      ]
+    },
+    {
+      "occupation_category": "教育",
+      "keywords": [
+        {"keyword": "教师", "slug": "teacher"},
+        {"keyword": "课程顾问", "slug": "course-advisor"}
+      ]
+    },
+    {
+      "occupation_category": "制造工程",
+      "keywords": [
+        {"keyword": "机械工程师", "slug": "mechanical-engineer"},
+        {"keyword": "质量工程师", "slug": "quality-engineer"}
+      ]
+    },
+    {
+      "occupation_category": "物流供应链",
+      "keywords": [
+        {"keyword": "采购", "slug": "procurement"},
+        {"keyword": "物流专员", "slug": "logistics-specialist"}
+      ]
+    },
+    {
+      "occupation_category": "设计新媒体",
+      "keywords": [
+        {"keyword": "平面设计", "slug": "graphic-design"},
+        {"keyword": "新媒体运营", "slug": "new-media-operations"}
+      ]
+    }
+  ]
+}

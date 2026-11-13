@@ -1,0 +1,13 @@
+[
+  {
+    "job_id": "synthetic-boss-001",
+    "title": "数据质量测试工程师",
+    "company": "合成样例科技",
+    "salary": "12-18K·13薪",
+    "location": "测试市·样例区",
+    "tags_list": "3-5年 | 本科",
+    "job_link": "https://example.invalid/jobs/synthetic-boss-001",
+    "skill_tags": ["SQL", "数据校验"],
+    "jd": "这是完全合成的岗位说明，仅用于验证 JSON 关联、清洗、去重和 SQLite 入库。工作内容包括编写数据校验规则与维护测试样本，不对应任何真实公司或真实招聘岗位。"
+  }
+]

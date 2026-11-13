@@ -1,0 +1,69 @@
+{
+  "fixture_kind": "synthetic_expected_extractions",
+  "items": {
+    "Python后端开发工程师": {
+      "job_title": "Python后端开发工程师",
+      "education": "本科及以上学历",
+      "experience_years_min": 3,
+      "professional_skills": ["Python", "Django", "MySQL", "Git"],
+      "soft_skills": ["团队协作能力"],
+      "certificates": []
+    },
+    "财务会计": {
+      "job_title": "财务会计",
+      "education": "本科及以上学历",
+      "experience_years_min": 2,
+      "professional_skills": ["Excel", "金蝶财务软件"],
+      "soft_skills": ["沟通能力"],
+      "certificates": ["初级会计职称"]
+    },
+    "市场营销专员": {
+      "job_title": "市场营销专员",
+      "education": "大专及以上学历",
+      "experience_years_min": 1,
+      "professional_skills": ["市场调研", "数据分析"],
+      "soft_skills": ["沟通协调能力"],
+      "certificates": []
+    },
+    "人力资源专员": {
+      "job_title": "人力资源专员",
+      "education": "本科",
+      "experience_years_min": 3,
+      "professional_skills": ["劳动合同管理", "Excel"],
+      "soft_skills": ["沟通能力"],
+      "certificates": ["人力资源管理师证书"]
+    },
+    "中学数学教师": {
+      "job_title": "中学数学教师",
+      "education": "本科及以上学历",
+      "experience_years_min": 2,
+      "professional_skills": ["课程设计", "多媒体教学"],
+      "soft_skills": ["沟通能力"],
+      "certificates": ["教师资格证"]
+    },
+    "机械设计工程师": {
+      "job_title": "机械设计工程师",
+      "education": "本科",
+      "experience_years_min": 5,
+      "professional_skills": ["SolidWorks", "AutoCAD", "机械制图"],
+      "soft_skills": ["团队协作能力"],
+      "certificates": []
+    },
+    "仓储物流主管": {
+      "job_title": "仓储物流主管",
+      "education": "大专及以上学历",
+      "experience_years_min": 2,
+      "professional_skills": ["WMS", "Excel", "库存盘点"],
+      "soft_skills": ["协调能力"],
+      "certificates": ["叉车证"]
+    },
+    "平面设计师": {
+      "job_title": "平面设计师",
+      "education": "大专及以上学历",
+      "experience_years_min": 1,
+      "professional_skills": ["Photoshop", "Illustrator", "InDesign"],
+      "soft_skills": ["审美能力"],
+      "certificates": []
+    }
+  }
+}

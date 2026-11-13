@@ -1,0 +1,97 @@
+{
+  "fixture_kind": "synthetic",
+  "keyword": "JobInsight Stage C 多职业演示",
+  "city": "演示市",
+  "scraped_at": "2026-11-12T12:00:00+08:00",
+  "total": 8,
+  "jobs": [
+    {
+      "job_id": "synthetic-b-software-001",
+      "title": "Python后端开发工程师",
+      "salary": "18-28K·13薪",
+      "location": "演示市·创新区",
+      "tags": "3年以上 | 本科",
+      "boss_name": "合成软件实验室",
+      "company_industry": "软件和信息技术服务",
+      "occupation_category": "软件开发",
+      "job_link": "https://example.invalid/jobs/synthetic-b-software-001"
+    },
+    {
+      "job_id": "synthetic-b-accounting-002",
+      "title": "财务会计",
+      "salary": "10-15K·13薪",
+      "location": "演示市·财智区",
+      "tags": "2年以上 | 本科",
+      "boss_name": "合成财务服务中心",
+      "company_industry": "商务服务",
+      "occupation_category": "财会",
+      "job_link": "https://example.invalid/jobs/synthetic-b-accounting-002"
+    },
+    {
+      "job_id": "synthetic-b-marketing-003",
+      "title": "市场营销专员",
+      "salary": "8-12K",
+      "location": "演示市·品牌区",
+      "tags": "1年以上 | 大专",
+      "boss_name": "合成品牌研究所",
+      "company_industry": "广告营销",
+      "occupation_category": "市场营销",
+      "job_link": "https://example.invalid/jobs/synthetic-b-marketing-003"
+    },
+    {
+      "job_id": "synthetic-b-hr-004",
+      "title": "人力资源专员",
+      "salary": "9-13K",
+      "location": "演示市·人才区",
+      "tags": "3年以上 | 本科",
+      "boss_name": "合成人才服务站",
+      "company_industry": "人力资源服务",
+      "occupation_category": "人力资源",
+      "job_link": "https://example.invalid/jobs/synthetic-b-hr-004"
+    },
+    {
+      "job_id": "synthetic-b-teacher-005",
+      "title": "中学数学教师",
+      "salary": "10-16K",
+      "location": "演示市·教育区",
+      "tags": "2年以上 | 本科",
+      "boss_name": "合成教育实验学校",
+      "company_industry": "教育",
+      "occupation_category": "教育",
+      "job_link": "https://example.invalid/jobs/synthetic-b-teacher-005"
+    },
+    {
+      "job_id": "synthetic-b-mechanical-006",
+      "title": "机械设计工程师",
+      "salary": "15-22K",
+      "location": "演示市·制造区",
+      "tags": "5年以上 | 本科",
+      "boss_name": "合成装备技术中心",
+      "company_industry": "机械制造",
+      "occupation_category": "机械工程",
+      "job_link": "https://example.invalid/jobs/synthetic-b-mechanical-006"
+    },
+    {
+      "job_id": "synthetic-b-logistics-007",
+      "title": "仓储物流主管",
+      "salary": "11-16K",
+      "location": "演示市·物流区",
+      "tags": "2年以上 | 大专",
+      "boss_name": "合成物流演练中心",
+      "company_industry": "仓储物流",
+      "occupation_category": "物流",
+      "job_link": "https://example.invalid/jobs/synthetic-b-logistics-007"
+    },
+    {
+      "job_id": "synthetic-b-design-008",
+      "title": "平面设计师",
+      "salary": "9-14K",
+      "location": "演示市·创意区",
+      "tags": "1年以上 | 大专",
+      "boss_name": "合成视觉工作室",
+      "company_industry": "文化创意",
+      "occupation_category": "平面设计",
+      "job_link": "https://example.invalid/jobs/synthetic-b-design-008"
+    }
+  ]
+}

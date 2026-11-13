@@ -1,0 +1,33 @@
+{
+  "fixture_kind": "synthetic",
+  "keyword": "合成测试岗位",
+  "city": "测试市",
+  "scraped_at": "2026-11-12T08:00:00+08:00",
+  "total": 2,
+  "jobs": [
+    {
+      "job_id": "synthetic-boss-001",
+      "title": "数据质量测试工程师",
+      "salary": "12-18K·13薪",
+      "salary_source": "synthetic",
+      "location": "测试市·样例区",
+      "tags": "3-5年 | 本科",
+      "boss_name": "合成样例科技",
+      "company_industry": "软件和信息技术服务",
+      "job_link": "https://example.invalid/jobs/synthetic-boss-001",
+      "is_new": true
+    },
+    {
+      "job_id": "synthetic-boss-002",
+      "title": "数据运营助理",
+      "salary": "面议",
+      "salary_source": "synthetic",
+      "location": "测试市·样例区",
+      "tags": "应届生 | 大专",
+      "boss_name": "合成样例服务",
+      "company_industry": "商务服务",
+      "job_link": "https://example.invalid/jobs/synthetic-boss-002",
+      "is_new": true
+    }
+  ]
+}

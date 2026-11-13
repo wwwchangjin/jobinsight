@@ -1,0 +1,75 @@
+{
+  "normalization_version": "stage_f3_rules_v1",
+  "aliases": {
+    "java": "Java",
+    "javascript": "JavaScript",
+    "python": "Python",
+    "fastapi": "FastAPI",
+    "django": "Django",
+    "flask": "Flask",
+    "asyncio": "asyncio",
+    "mysql": "MySQL",
+    "postgresql": "PostgreSQL",
+    "redis": "Redis",
+    "sql": "SQL",
+    "sql优化": "SQL 优化",
+    "sql server": "SQL Server",
+    "spring boot": "Spring Boot",
+    "vue": "Vue",
+    "react": "React",
+    "git": "Git",
+    "docker": "Docker",
+    "kubernetes": "Kubernetes",
+    "excel": "Excel",
+    "solidworks": "SolidWorks",
+    "soldworks": "SolidWorks",
+    "solid works": "SolidWorks",
+    "illustrator": "Illustrator",
+    "ilustrator": "Illustrator",
+    "adobe illustrator": "Adobe Illustrator",
+    "photoshop": "Photoshop",
+    "autocad": "AutoCAD"
+    ,"spring": "Spring"
+    ,"springcloud": "Spring Cloud"
+    ,"spring cloud": "Spring Cloud"
+    ,"springmvc": "Spring MVC"
+    ,"mybatis": "MyBatis"
+    ,"ibatis": "iBatis"
+    ,"golang": "Go"
+    ,"js": "JavaScript"
+    ,"oracle": "Oracle"
+    ,"mongodb": "MongoDB"
+    ,"rabbitmq": "RabbitMQ"
+    ,"figma": "Figma"
+    ,"c4d": "C4D"
+    ,"ae": "After Effects"
+    ,"ps": "Photoshop"
+    ,"cad": "CAD"
+    ,"3dmax": "3ds Max"
+    ,"word": "Word"
+    ,"ppt": "PowerPoint"
+    ,"office": "Microsoft Office"
+  },
+  "ambiguous_exact": ["AI"],
+  "broad_exact": ["调试", "维护", "评估", "比价", "定点", "跟进", "管理", "支持", "开发", "销售", "运营", "设计", "教学", "招聘", "采购", "会计", "财务", "人事", "物流"],
+  "personality_only": ["性格开朗", "活泼外向", "积极主动", "踏实认真", "吃苦耐劳", "慢性子", "话多", "工作态度积极", "亲和力强", "头脑灵活", "情商在线", "责任心", "有责任心", "认真负责", "工作认真"],
+  "noise_contains": ["销售额提成", "薪资", "福利", "五险一金", "带薪年假", "上级交给", "领导安排", "其他工作", "点击查看", "登录后"],
+  "duty_prefixes": ["负责公司", "负责部门", "负责日常", "完成领导", "配合其他部门", "协助完成"],
+  "category_skills": {
+    "编程语言": ["Python", "Java", "JavaScript", "C", "C++", "C#", "Go", "Rust", "PHP"],
+    "开发框架": ["asyncio", "FastAPI", "Django", "Flask", "Spring", "Spring Boot", "Spring Cloud", "Spring MVC", "MyBatis", "iBatis", "Dubbo", "Vue", "React", "Tornado"],
+    "数据库与数据技术": ["MySQL", "PostgreSQL", "Redis", "SQL", "SQL 优化", "SQL Server", "Oracle", "MongoDB", "Redis Streams", "Kafka", "RabbitMQ", "Pandas", "NumPy", "Ray"],
+    "开发运维工具": ["Git", "Docker", "Kubernetes", "Linux", "CI/CD", "WebSocket", "RESTful API", "Jupyter", "MLflow", "Kubeflow", "JVM", "Shell脚本", "Optuna", "Numba", "Cython"],
+    "专业软件": ["Excel", "SolidWorks", "AutoCAD", "CAD", "UG NX", "Illustrator", "Adobe Illustrator", "Photoshop", "After Effects", "C4D", "3ds Max", "Blender", "Figma", "Midjourney", "Adobe Creative Suite", "Word", "PowerPoint", "Microsoft Office", "金蝶软件"],
+    "行业知识与标准": ["FMEA", "DFMEA", "PFMEA", "SPC", "IATF16949", "ISO9001", "PPAP", "8D", "5Why", "DOE实验"],
+    "软技能": ["沟通能力", "团队协作", "团队合作精神", "组织协调", "问题解决", "时间管理", "跨部门协作", "项目管理", "学习能力", "领导能力", "抗压能力", "服务意识", "原则性"]
+  },
+  "category_keywords": {
+    "业务专业能力": ["财务", "会计", "核算", "账务", "税务", "报表", "发票", "审计", "凭证", "结账", "销售", "客户", "市场", "营销", "招聘", "简历", "人才", "教学", "课程", "课堂", "lesson", "teaching", "classroom", "curriculum", "assessment", "pronunciation", "phonics", "供应商", "采购", "交期", "成本谈判", "比价", "设计", "出图", "BOM", "机械", "设备", "CNC", "工艺", "质量", "视频", "图文", "运营", "仓储", "物流", "小红书", "抖音", "视频号"],
+    "行业知识与标准": ["标准", "体系", "法规", "政策", "行业知识", "ISO", "IATF", "FMEA", "SPC", "PPAP", "8D", "5Why", "DOE", "QC"],
+    "开发框架": ["框架", "微服务", "Spring", "MyBatis", "Dubbo"],
+    "数据库与数据技术": ["数据库", "缓存", "数据分析", "SQL", "Mongo", "Oracle", "消息队列", "数据结构", "算法"],
+    "开发运维工具": ["部署", "容器", "集群", "版本控制", "持续集成", "Linux", "Shell", "单元测试", "分布式"],
+    "专业软件": ["软件", "工具", "Adobe", "Figma", "Blender", "Midjourney", "ChatGPT", "Claude", "GPT Image", "Nano Banana"]
+  }
+}

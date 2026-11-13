@@ -1,0 +1,29 @@
+[database]
+path = "data/stage_e2_import_test.db"
+synthetic_path = "data/jobinsight_synthetic.db"
+
+[collection]
+user_agent = "JobInsight-A0/0.1 (course research)"
+timeout_seconds = 20
+max_retries = 1
+raw_directory = "data/raw"
+processed_directory = "data/processed"
+
+[collectors.boss_zhipin]
+embedded_path = "collectors/boss-zhipin-scraper"
+source_policy_name = "boss_zhipin"
+live_collection_enabled = false
+default_city = "上海"
+default_pages = 1
+
+[llm.deepseek]
+base_url = "https://api.deepseek.com"
+model = "deepseek-chat"
+timeout_seconds = 60
+max_retries = 2
+temperature = 0.0
+max_tokens = 1200
+
+# Do not commit credentials. The A0 demo does not need a key.
+# GUGUDATA_APPKEY is reserved for a later, separately authorized adapter.
+
