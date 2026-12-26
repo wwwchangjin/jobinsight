@@ -1,12 +1,25 @@
 from __future__ import annotations
 
 import json
+import re
+import unicodedata
 from typing import Any, Protocol, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from jobinsight.llm.deepseek_client import DeepSeekResponse, TokenUsage
 from jobinsight.services.career_advice_service import CareerAnalysis, normalize_skill
+
+
+def contains_generated_link(text: str) -> bool:
+    """Keep generated text separate from the project's curated study links."""
+    normalized = unicodedata.normalize("NFKC", text)
+    return bool(re.search(
+        r"(?i)(?:https?|ftp)\s*:\s*[/\\]|(?:javascript|data|file)\s*:/{1,2}|"
+        r"www\.[a-z0-9]|(?:[a-z0-9-]+\.)+(?:com|cn|org|edu|io|invalid|xyz|top)\b|"
+        r"\]\s*\(\s*(?:[a-z]+:|//)",
+        normalized,
+    ))
 
 
 class CareerAdviceValidationError(ValueError):
@@ -53,6 +66,7 @@ user_skills 之外的技能。“未匹配”只表示用户尚未声明掌握�
 明确说明结论仅用于功能演示。学习优先项的 skill 只能从 unmatched_required_skills 中选择；如该数组
 为空，learning_priorities 输出空数组，并给出巩固型步骤。优先考虑 skill_statistics 中 job_count 较高的
 未掌握技能，不得把 matched_skills 或用户已经声明掌握的技能再次列为优先学习项。
+学习链接由本地资料库匹配，不要在任何字段内生成网址。
 
 只输出合法 JSON，不要输出 Markdown、解释或额外字段：
 {
@@ -118,6 +132,9 @@ class CareerAdvisor:
             raise CareerAdviceValidationError(
                 "DeepSeek career advice did not match the required schema."
             ) from exc
+
+        if contains_generated_link(advice.model_dump_json()):
+            raise CareerAdviceValidationError("Learning links must come from the local catalog.")
 
         allowed = {
             normalize_skill(skill) for skill in analysis.unmatched_required_skills

@@ -1,0 +1,363 @@
+.dashboard .ji-heading select {
+  width: auto;
+  min-width: 111px;
+  padding: 9px 11px;
+  font-size: 13px;
+}
+.filter-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  margin: -3px 0 19px;
+}
+.metric-deck,
+.chart-pair,
+.distribution-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.metric-deck {
+  margin-bottom: 18px;
+}
+.metric {
+  position: relative;
+  padding: 18px 21px 19px;
+  transition:
+    box-shadow 0.16s,
+    border-color 0.16s;
+}
+.metric:hover {
+  box-shadow: 0 5px 20px #16324e09;
+  border-color: #b3cbc9;
+}
+.metric .ji-row {
+  font-size: 14px;
+  color: #546679;
+  gap: 5px;
+}
+.metric .ji-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.metric strong {
+  display: block;
+  line-height: 1.2;
+  font-size: clamp(27px, 2.3vw, 35px);
+  font-weight: 680;
+  letter-spacing: -0.8px;
+  margin: 4px 0 6px;
+}
+.metric small {
+  line-height: 1.6;
+  display: block;
+}
+.chart-pair {
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+}
+.chart-pair article {
+  display: flex;
+  flex-direction: column;
+  min-height: 424px;
+}
+.chart-pair h2 {
+  font-size: 18px;
+}
+.chart-pair .ji-tabs button {
+  padding: 5px 11px;
+  font-size: 12px;
+}
+.chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 17px 0 9px;
+}
+.chart-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.chart-legend > span:last-child:not(:nth-child(2)) {
+  margin-left: auto;
+}
+.skill-ranking .chart-legend > span:last-child {
+  margin-left: auto;
+}
+.median-dot {
+  width: 9px;
+  height: 9px;
+  background: #0c8375;
+  border-radius: 50%;
+}
+.range-line {
+  width: 22px;
+  height: 8px;
+  background: #a6ddd4;
+  border-radius: 5px;
+}
+.range-line.focus {
+  background: #138777;
+}
+.salary-chart,
+.skill-board {
+  flex: 1;
+}
+.salary-chart {
+  padding-top: 4px;
+}
+.salary-chart button,
+.skill-board a {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  grid-template-columns: 80px minmax(0, 1fr) 60px;
+  gap: 10px;
+  min-height: 33px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 13px;
+  text-align: left;
+}
+.salary-chart button:hover,
+.salary-chart button.selected,
+.skill-board a:hover {
+  background: #f1f8f7;
+  color: var(--teal);
+}
+.salary-chart button > span {
+  font-weight: 500;
+}
+.salary-chart button.selected > span {
+  font-weight: 700;
+}
+.salary-chart button > b {
+  text-align: right;
+  font-weight: 600;
+}
+.interval {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: repeating-linear-gradient(90deg, #e8edf1 0, #e8edf1 1px, transparent 1px, transparent 25%);
+  border-right: 1px solid #e8edf1;
+}
+.interval::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: #e8edef;
+}
+.salary-range,
+.bars i {
+  height: 11px;
+  border-radius: 8px;
+  background: #a6ddd4;
+  position: absolute;
+  min-width: 1px;
+}
+.bars i + i {
+  background: #1b8b7b;
+}
+.salary-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #08776a;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #108376;
+  transform: translateX(-50%);
+  position: absolute;
+}
+.salary-chart button:hover .salary-dot,
+.salary-chart button.selected .salary-dot {
+  box-shadow: 0 0 0 4px #10837630;
+}
+.axis {
+  margin: 4px 70px 8px 90px;
+  font-size: 11px;
+  color: #718299;
+  display: flex;
+  justify-content: space-between;
+}
+.axis span {
+  width: 0;
+  white-space: nowrap;
+  display: flex;
+  justify-content: center;
+}
+.skill-board a {
+  grid-template-columns: 24px minmax(80px, 1fr) minmax(70px, 1fr) 28px;
+  min-height: 36px;
+  gap: 10px;
+}
+.skill-board a span {
+  font-size: 12px;
+  color: #7b8ca0;
+}
+.skill-board a:nth-child(-n + 3) span {
+  color: #237a70;
+  font-weight: 700;
+}
+.skill-board a b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skill-board a strong {
+  text-align: right;
+  font-weight: 600;
+}
+.skill-board a > div {
+  height: 7px;
+  border-radius: 6px;
+  background: #eef2f8;
+}
+.skill-board i {
+  display: block;
+  height: 7px;
+  border-radius: 6px;
+  background: #769bd8;
+}
+.skill-board a:nth-child(-n + 3) i {
+  background: #527ec8;
+}
+.dashboard .plot-note {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.distribution-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.occupation-table a.ji-pill:hover {
+  background: var(--mint);
+  color: var(--teal);
+}
+.occupation-table td:last-child {
+  min-width: 260px;
+  white-space: normal;
+}
+.foot-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 1270px) {
+  .chart-pair {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .metric-deck,
+  .chart-pair,
+  .distribution-grid {
+    gap: 13px;
+  }
+  .metric {
+    padding: 15px;
+  }
+  .chart-pair article,
+  .distribution-grid article {
+    padding: 18px;
+  }
+}
+@media (max-width: 1080px) {
+  .metric-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chart-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .distribution-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .distribution-grid article:last-child {
+    grid-column: 1/-1;
+  }
+  .chart-pair article {
+    min-height: 0;
+  }
+}
+@media (max-width: 620px) {
+  .chart-pair article {
+    padding: 16px;
+  }
+  .metric .ji-icon {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .metric .ji-icon :deep(svg) {
+    width: 16px;
+  }
+  .metric-deck {
+    gap: 10px;
+  }
+  .metric {
+    padding: 14px 12px;
+  }
+  .metric .ji-row {
+    font-size: 12px;
+  }
+  .metric strong {
+    font-size: 26px;
+    margin: 10px 0 5px;
+  }
+  .metric small {
+    font-size: 11px;
+  }
+  .dashboard .ji-heading select.ji-field {
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+  .dashboard .ji-heading .ji-btn {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .chart-pair h2 {
+    font-size: 16px;
+  }
+  .chart-pair .ji-tabs button {
+    padding: 5px 8px;
+  }
+  .salary-chart button {
+    grid-template-columns: 68px minmax(0, 1fr) 50px;
+    font-size: 12px;
+    gap: 7px;
+  }
+  .axis {
+    margin: 5px 57px 5px 75px;
+    font-size: 10px;
+  }
+  .chart-legend {
+    gap: 10px;
+    font-size: 11px;
+  }
+  .skill-board a {
+    grid-template-columns: 20px 1.1fr 1fr 24px;
+    font-size: 12px;
+  }
+  .distribution-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 360px) {
+  .metric .ji-icon {
+    display: none;
+  }
+}

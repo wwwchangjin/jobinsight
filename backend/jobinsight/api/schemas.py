@@ -16,6 +16,11 @@ class HealthResponse(BaseModel):
 
 
 class JobSummary(BaseModel):
+    assessable: bool = False
+    skill_count: int = 0
+    experience_label: str | None = None
+    education_label: str | None = None
+    monthly_mid: float | None = None
     job_id: str
     source: str
     job_title: str | None = None
@@ -41,6 +46,10 @@ class JobListResponse(BaseModel):
 
 
 class JobDetailResponse(BaseModel):
+    experience_check: dict[str, Any] | None = None
+    education_conflict: bool = False
+    skill_evidence: list[dict[str, Any]] = Field(default_factory=list)
+    assessable: bool = False
     dataset_type: str
     job_id: str
     source: str
@@ -128,7 +137,17 @@ class CareerSkillStatistic(BaseModel):
     matched: bool
 
 
+class PracticeStep(BaseModel):
+    skill: str
+    jobs: int
+    review: bool
+    action: str
+    deliverable: str
+    check: str
+
+
 class CareerAdviceData(BaseModel):
+    local_practice: list[PracticeStep] = Field(default_factory=list)
     occupation: str
     dataset_type: str
     sources: list[str]
@@ -148,6 +167,7 @@ class CareerAdviceData(BaseModel):
     ai_model: str | None = None
     ai_usage: dict[str, int] | None = None
     ai_error: str | None = None
+    learning_resources: dict[str, list[dict[str, str]]] = Field(default_factory=dict)
 
 
 class CareerAdviceResponse(BaseModel):

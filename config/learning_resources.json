@@ -1,0 +1,2360 @@
+[
+  {
+    "skills": [
+      "Python"
+    ],
+    "title": "Python 官方教程",
+    "publisher": "Python 文档",
+    "kind": "入门",
+    "url": "https://docs.python.org/zh-cn/3/tutorial/"
+  },
+  {
+    "skills": [
+      "FastAPI"
+    ],
+    "title": "用 FastAPI 创建第一个接口",
+    "publisher": "FastAPI",
+    "kind": "实操",
+    "url": "https://fastapi.tiangolo.com/zh/tutorial/"
+  },
+  {
+    "skills": [
+      "MySQL"
+    ],
+    "title": "MySQL 查询与数据表练习",
+    "publisher": "MySQL",
+    "kind": "实操",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html"
+  },
+  {
+    "skills": [
+      "SQL",
+      "PostgreSQL"
+    ],
+    "title": "SQL 查询、连接与聚合",
+    "publisher": "PostgreSQL",
+    "kind": "入门",
+    "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+  },
+  {
+    "skills": [
+      "Git",
+      "版本控制",
+      "软件开发",
+      "版本管理"
+    ],
+    "title": "Pro Git 中文版",
+    "publisher": "Git",
+    "kind": "入门",
+    "url": "https://git-scm.com/book/zh/v2"
+  },
+  {
+    "skills": [
+      "Docker",
+      "容器化"
+    ],
+    "title": "构建并运行容器",
+    "publisher": "Docker",
+    "kind": "实操",
+    "url": "https://docs.docker.com/get-started/"
+  },
+  {
+    "skills": [
+      "Java",
+      "软件开发"
+    ],
+    "title": "Java 语言与开发工具",
+    "publisher": "Dev.java",
+    "kind": "入门",
+    "url": "https://dev.java/learn/"
+  },
+  {
+    "skills": [
+      "Spring",
+      "Spring Boot",
+      "SpringBoot",
+      "Spring MVC",
+      "Spring 框架"
+    ],
+    "title": "用 Spring Boot 创建应用",
+    "publisher": "Spring",
+    "kind": "实操",
+    "url": "https://spring.io/guides/gs/spring-boot"
+  },
+  {
+    "skills": [
+      "Redis"
+    ],
+    "title": "Redis 开发快速入门",
+    "publisher": "Redis",
+    "kind": "实操",
+    "url": "https://redis.io/docs/latest/develop/get-started/"
+  },
+  {
+    "skills": [
+      "JavaScript",
+      "JS"
+    ],
+    "title": "JavaScript 指南",
+    "publisher": "MDN",
+    "kind": "入门",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide"
+  },
+  {
+    "skills": [
+      "Vue",
+      "Vue.js",
+      "Vue3",
+      "Vuejs"
+    ],
+    "title": "Vue 组件与响应式基础",
+    "publisher": "Vue",
+    "kind": "入门",
+    "url": "https://cn.vuejs.org/guide/introduction.html"
+  },
+  {
+    "skills": [
+      "React",
+      "React.js"
+    ],
+    "title": "React 快速入门",
+    "publisher": "React",
+    "kind": "入门",
+    "url": "https://zh-hans.react.dev/learn"
+  },
+  {
+    "skills": [
+      "Django"
+    ],
+    "title": "编写第一个 Django 应用",
+    "publisher": "Django",
+    "kind": "实操",
+    "url": "https://docs.djangoproject.com/zh-hans/5.2/intro/tutorial01/"
+  },
+  {
+    "skills": [
+      "Pandas",
+      "数据分析",
+      "数据处理"
+    ],
+    "title": "用 pandas 处理表格数据",
+    "publisher": "pandas",
+    "kind": "实操",
+    "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html"
+  },
+  {
+    "skills": [
+      "Kubernetes",
+      "K8s"
+    ],
+    "title": "学习 Kubernetes 基础知识",
+    "publisher": "Kubernetes",
+    "kind": "入门",
+    "url": "https://kubernetes.io/zh-cn/docs/tutorials/kubernetes-basics/"
+  },
+  {
+    "skills": [
+      "Go",
+      "Golang"
+    ],
+    "title": "交互式 Go 语言入门",
+    "publisher": "Go",
+    "kind": "实操",
+    "url": "https://go.dev/tour/"
+  },
+  {
+    "skills": [
+      "Kafka"
+    ],
+    "title": "Kafka 本地快速入门",
+    "publisher": "Apache Kafka",
+    "kind": "实操",
+    "url": "https://kafka.apache.org/quickstart/"
+  },
+  {
+    "skills": [
+      "TypeScript",
+      "TS"
+    ],
+    "title": "TypeScript Handbook",
+    "publisher": "TypeScript",
+    "kind": "入门",
+    "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+  },
+  {
+    "skills": [
+      "Power BI",
+      "PowerBI",
+      "数据分析",
+      "数据可视化"
+    ],
+    "title": "Power BI 培训",
+    "publisher": "Microsoft Learn",
+    "kind": "实操",
+    "url": "https://learn.microsoft.com/zh-cn/training/powerplatform/power-bi/"
+  },
+  {
+    "skills": [
+      "Photoshop",
+      "PS",
+      "图像处理"
+    ],
+    "title": "Photoshop 教程",
+    "publisher": "Adobe Learn",
+    "kind": "实操",
+    "url": "https://helpx.adobe.com/cn/photoshop/tutorials.html"
+  },
+  {
+    "skills": [
+      "Illustrator",
+      "Adobe Illustrator"
+    ],
+    "title": "Illustrator 教程",
+    "publisher": "Adobe Learn",
+    "kind": "实操",
+    "url": "https://www.adobe.com/cn/learn/illustrator"
+  },
+  {
+    "skills": [
+      "After Effects",
+      "AE",
+      "动效设计"
+    ],
+    "title": "After Effects 教程",
+    "publisher": "Adobe Learn",
+    "kind": "实操",
+    "url": "https://helpx.adobe.com/cn/after-effects/tutorials.html"
+  },
+  {
+    "skills": [
+      "Figma",
+      "交互设计",
+      "视觉设计",
+      "版式设计",
+      "用户研究",
+      "UI",
+      "UX"
+    ],
+    "title": "界面设计与原型基础",
+    "publisher": "Figma",
+    "kind": "入门",
+    "url": "https://www.figma.com/resource-library/design-basics/"
+  },
+  {
+    "skills": [
+      "Python"
+    ],
+    "title": "黑马程序员 Python 系列课程",
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "url": "https://www.bilibili.com/video/BV1ex411x7Em/"
+  },
+  {
+    "skills": [
+      "Java"
+    ],
+    "title": "尚硅谷 Java 基础入门",
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "url": "https://www.bilibili.com/video/BV1o841187iP/"
+  },
+  {
+    "skills": [
+      "MySQL",
+      "SQL"
+    ],
+    "title": "黑马程序员 MySQL 知识与实战",
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "url": "https://www.bilibili.com/video/BV1iF411z7Pu/"
+  },
+  {
+    "skills": [
+      "Excel",
+      "电子表格"
+    ],
+    "title": "Excel 入门与实战",
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "url": "https://www.bilibili.com/video/BV1TatMewEM2/"
+  },
+  {
+    "skills": [
+      "Excel",
+      "电子表格",
+      "数据透视表"
+    ],
+    "title": "用数据透视表分析工作表",
+    "publisher": "Microsoft 支持",
+    "kind": "实操",
+    "url": "https://support.microsoft.com/zh-cn/excel/get-started/create-a-pivottable-to-analyze-worksheet-data"
+  },
+  {
+    "skills": [
+      "沟通能力",
+      "沟通",
+      "善于沟通",
+      "跨部门协作",
+      "团队协作",
+      "沟通协调能力",
+      "团队合作精神",
+      "团队协作能力",
+      "团队合作",
+      "组织协调",
+      "表达能力",
+      "协调能力",
+      "沟通技巧",
+      "沟通表达能力",
+      "沟通交流",
+      "沟通协调",
+      "交流能力",
+      "协调",
+      "团队意识",
+      "协作能力",
+      "口头表达",
+      "团队精神",
+      "表达",
+      "人际交往",
+      "协作",
+      "协同合作",
+      "语言表达",
+      "客户交流",
+      "文字表达",
+      "口才",
+      "跨部门沟通",
+      "协调沟通",
+      "沟通表达",
+      "人际关系",
+      "团队配合",
+      "团队合作能力",
+      "teamwork skills",
+      "团队互帮互助",
+      "团队合作意识",
+      "乐于合作",
+      "说服能力",
+      "总结分享"
+    ],
+    "title": "管理沟通：思维与技能",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1001566010"
+  },
+  {
+    "skills": [
+      "会计",
+      "会计核算",
+      "财务分析",
+      "财务",
+      "成本核算",
+      "会计基础",
+      "金蝶软件",
+      "金蝶财务软件",
+      "银行对账",
+      "预算管理",
+      "财会",
+      "金融财会",
+      "账务处理",
+      "会计处理",
+      "月度结账",
+      "财务软件",
+      "凭证审核",
+      "记账",
+      "凭证",
+      "财务报表",
+      "会计实务",
+      "报表编制",
+      "报销审核",
+      "账务核对",
+      "资金管理",
+      "现金管理",
+      "成本分析",
+      "凭证录入",
+      "资产管理",
+      "结账",
+      "日常账务核查",
+      "出具报表",
+      "账务事项支撑管理",
+      "费用核算",
+      "报表制作",
+      "报表附注"
+    ],
+    "title": "会计学基础",
+    "publisher": "北京大学 · MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/PKU-1002701018"
+  },
+  {
+    "skills": [
+      "物流",
+      "物流供应链",
+      "库存管理",
+      "仓储管理",
+      "供应链",
+      "仓储管理系统",
+      "订单跟踪",
+      "需求预测",
+      "路线规划",
+      "物流管理",
+      "供应商管理",
+      "仓储",
+      "配送",
+      "运输管理",
+      "物流运输",
+      "仓库管理",
+      "发货",
+      "库存",
+      "订单管理",
+      "仓库",
+      "运输",
+      "仓配",
+      "物料管理"
+    ],
+    "title": "现代物流管理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/NJCIT-1471660174"
+  },
+  {
+    "skills": [
+      "市场营销",
+      "市场调研",
+      "市场分析",
+      "市场推广",
+      "用户分群",
+      "品牌策划",
+      "活动策划",
+      "广告投放",
+      "营销策划",
+      "推广",
+      "小红书",
+      "运营",
+      "内容策划",
+      "营销",
+      "市场活动",
+      "市场开拓",
+      "市场开发活动",
+      "开发新客户",
+      "了解客户心理"
+    ],
+    "title": "市场营销学",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450262184"
+  },
+  {
+    "skills": [
+      "人力资源",
+      "招聘",
+      "人才寻访",
+      "薪酬核算",
+      "面试评估",
+      "劳动合同管理",
+      "绩效管理",
+      "员工关系",
+      "人力资源管理",
+      "培训实施",
+      "招聘流程",
+      "人才盘点",
+      "社保",
+      "薪资",
+      "员工入职",
+      "员工离职",
+      "考勤",
+      "人事",
+      "劳动关系",
+      "员工培训",
+      "人才库",
+      "人才资源",
+      "薪酬管理",
+      "面试",
+      "简历筛选",
+      "简历",
+      "人才引进"
+    ],
+    "title": "人力资源管理",
+    "publisher": "北京理工大学 · MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/BIT-1471604166"
+  },
+  {
+    "skills": [
+      "机械制图",
+      "AutoCAD",
+      "CAD",
+      "SolidWorks",
+      "Solid Works",
+      "机械设计",
+      "制造工程",
+      "工程制图",
+      "制图",
+      "整机设计",
+      "机械结构",
+      "产品结构设计",
+      "工程图",
+      "机械加工",
+      "机械原理",
+      "识图",
+      "设备设计",
+      "机械图纸",
+      "2D出图",
+      "装配图",
+      "机械图纸绘制",
+      "图纸设计与管理",
+      "机械装配图的绘制与修改",
+      "图纸复盘优化能力",
+      "机械装配图的设计与优化",
+      "图纸识读",
+      "图纸绘制",
+      "出图",
+      "设计图纸",
+      "机械部件的设计",
+      "机械制图与识图"
+    ],
+    "title": "画法几何及机械制图",
+    "publisher": "东北大学 · MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/NEU-1002526010"
+  },
+  {
+    "skills": [
+      "课程设计",
+      "教学设计",
+      "教学",
+      "课堂管理",
+      "课堂教学",
+      "数学教学",
+      "编程教学",
+      "教学能力",
+      "学科教学",
+      "教育",
+      "教材编写",
+      "英语教学",
+      "教研",
+      "授课",
+      "课程研发",
+      "教案",
+      "备课",
+      "教师",
+      "课堂",
+      "学生管理",
+      "课程开发",
+      "培训课程",
+      "家校沟通",
+      "课件制作",
+      "teaching plans",
+      "lesson preparation",
+      "课堂活动",
+      "教学计划",
+      "教学研究",
+      "learning assessment"
+    ],
+    "title": "教学设计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450337371"
+  },
+  {
+    "skills": [
+      "项目管理",
+      "时间管理",
+      "问题解决",
+      "进度管理",
+      "项目协调",
+      "需求管理",
+      "计划管理",
+      "项目落地",
+      "项目推进",
+      "项目执行",
+      "协调",
+      "项目经验",
+      "统筹协调",
+      "组织协调能力",
+      "统筹",
+      "资源协调",
+      "组织策划",
+      "流程管理",
+      "团队管理",
+      "跨部门沟通",
+      "推动问题闭环",
+      "客户辅导项目的实施情况",
+      "交期管控"
+    ],
+    "title": "项目管理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450242184"
+  },
+  {
+    "skills": [
+      "数据结构",
+      "算法",
+      "数据结构与算法",
+      "算法设计"
+    ],
+    "title": "数据结构",
+    "publisher": "浙江大学 · MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/zju0901-93001"
+  },
+  {
+    "skills": [
+      "Flask"
+    ],
+    "title": "Flask 项目实战",
+    "publisher": "Flask",
+    "kind": "实操",
+    "url": "https://flask.palletsprojects.com/en/stable/tutorial/"
+  },
+  {
+    "skills": [
+      "MyBatis"
+    ],
+    "title": "MyBatis 入门",
+    "publisher": "MyBatis",
+    "kind": "实操",
+    "url": "https://mybatis.org/mybatis-3/zh_CN/getting-started.html"
+  },
+  {
+    "skills": [
+      "C++",
+      "CPP"
+    ],
+    "title": "C++ 编程基础",
+    "publisher": "LearnCpp",
+    "kind": "入门",
+    "url": "https://www.learncpp.com/"
+  },
+  {
+    "skills": [
+      "C#",
+      ".NET"
+    ],
+    "title": "C# 编程指南",
+    "publisher": "Microsoft Learn",
+    "kind": "入门",
+    "url": "https://learn.microsoft.com/zh-cn/dotnet/csharp/tour-of-csharp/"
+  },
+  {
+    "skills": [
+      "Linux",
+      "Shell",
+      "Shell脚本",
+      "Bash"
+    ],
+    "title": "Linux 命令行入门",
+    "publisher": "Ubuntu",
+    "kind": "实操",
+    "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+  },
+  {
+    "skills": [
+      "NumPy"
+    ],
+    "title": "NumPy 数组基础",
+    "publisher": "NumPy",
+    "kind": "入门",
+    "url": "https://numpy.org/doc/stable/user/absolute_beginners.html"
+  },
+  {
+    "skills": [
+      "MongoDB"
+    ],
+    "title": "MongoDB 入门",
+    "publisher": "MongoDB",
+    "kind": "实操",
+    "url": "https://www.mongodb.com/zh-cn/docs/manual/tutorial/getting-started/"
+  },
+  {
+    "skills": [
+      "RabbitMQ",
+      "消息队列",
+      "消息中间件",
+      "MQ"
+    ],
+    "title": "RabbitMQ 消息队列教程",
+    "publisher": "RabbitMQ",
+    "kind": "实操",
+    "url": "https://www.rabbitmq.com/tutorials"
+  },
+  {
+    "publisher": "Microsoft",
+    "kind": "指南",
+    "title": "Word 帮助与学习",
+    "url": "https://support.microsoft.com/zh-cn/word/",
+    "skills": [
+      "Word",
+      "Microsoft Office",
+      "办公软件",
+      "Office",
+      "文字处理",
+      "文档排版",
+      "Office办公软件"
+    ]
+  },
+  {
+    "publisher": "Microsoft",
+    "kind": "指南",
+    "title": "PowerPoint 幻灯片入门",
+    "url": "https://support.microsoft.com/zh-cn/powerpoint/training/what-is-powerpoint",
+    "skills": [
+      "PowerPoint",
+      "PPT",
+      "演示文稿",
+      "Office办公软件",
+      "幻灯片"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "学会学习 · 大学生学习指导",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=299002",
+    "skills": [
+      "学习能力",
+      "自主学习",
+      "学习",
+      "学习意愿",
+      "自学能力",
+      "自我学习",
+      "快速学习",
+      "善于学习"
+    ]
+  },
+  {
+    "publisher": "四川大学",
+    "kind": "课程",
+    "title": "压力与情绪管理",
+    "url": "https://www.icourse163.org/course/SCU-1205898801",
+    "skills": [
+      "抗压能力",
+      "抗压",
+      "心理素质",
+      "压力管理",
+      "情绪管理",
+      "适应能力",
+      "承压能力"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "管理学",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1001545004",
+    "skills": [
+      "执行力",
+      "执行能力",
+      "管理学",
+      "团队管理",
+      "领导力",
+      "管理能力",
+      "组织能力",
+      "计划执行",
+      "人员管理",
+      "管理工作",
+      "供应商管理"
+    ]
+  },
+  {
+    "publisher": "中国计量大学",
+    "kind": "课程",
+    "title": "质量管理学",
+    "url": "https://www.icourse163.org/course/SDU-1205887801?tid=1488248449",
+    "skills": [
+      "质量管理",
+      "质量控制",
+      "质量检验",
+      "品质管理",
+      "品质控制",
+      "质量体系",
+      "质量工程",
+      "客户质量反馈",
+      "新产品质量文件",
+      "上市质量监控",
+      "日常质量监督",
+      "CQE经验(客户)",
+      "客户审核",
+      "体系资料整理",
+      "质量跟踪",
+      "现场质量巡检",
+      "质量数据统计",
+      "质量标准",
+      "质量问题跟进",
+      "质量检测",
+      "质量目标",
+      "质量需求",
+      "质量预防",
+      "里程碑质量目标",
+      "检验标准与规范",
+      "质量记录归档",
+      "过程质量管控",
+      "质量培训",
+      "质量问题分析",
+      "质量"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "审计学",
+    "url": "https://www.icourse163.org/course/JSXY-1449619166",
+    "skills": [
+      "审计抽样",
+      "审计",
+      "审计学",
+      "内部控制",
+      "内部审计"
+    ]
+  },
+  {
+    "publisher": "广州职业技术大学",
+    "kind": "课程",
+    "title": "税法基础",
+    "url": "https://www.icourse163.org/course/GZPYP-451006",
+    "skills": [
+      "纳税筹划",
+      "税务筹划",
+      "纳税申报",
+      "税务处理",
+      "税务管理",
+      "税务申报",
+      "报税",
+      "财税",
+      "税务",
+      "税务核查",
+      "税务风险",
+      "增值税",
+      "税法"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "商务谈判",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1452341195",
+    "skills": [
+      "商务谈判",
+      "采购谈判",
+      "谈判",
+      "洽谈",
+      "商务洽谈",
+      "合同谈判",
+      "议价",
+      "客户谈判"
+    ]
+  },
+  {
+    "publisher": "洛阳科技职业学院",
+    "kind": "课程",
+    "title": "网店客服",
+    "url": "https://www.icourse163.org/course/LYKJXY-1002921003",
+    "skills": [
+      "客户服务",
+      "客服",
+      "客户维护",
+      "客户关系",
+      "维护老客户",
+      "服务意识",
+      "服务能力",
+      "客户沟通",
+      "客户满意度",
+      "售后服务",
+      "处理客户投诉",
+      "意向客户跟进",
+      "客户反馈",
+      "客户关系维护"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "逻辑与批判性思维",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450897168",
+    "skills": [
+      "逻辑思维",
+      "逻辑思维能力",
+      "逻辑分析",
+      "分析能力",
+      "分析问题",
+      "批判性思维",
+      "创新精神",
+      "逻辑性",
+      "判断能力",
+      "解决问题的能力",
+      "独立分析技术问题",
+      "独立工作能力",
+      "问题解决",
+      "逻辑清晰",
+      "解决问题能力",
+      "思维敏捷"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "职业素养",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1205915805",
+    "skills": [
+      "原则性",
+      "职业道德",
+      "职业素养",
+      "保密意识",
+      "责任感",
+      "职业操守",
+      "职业素质",
+      "自我驱动力",
+      "团队合作意识",
+      "结果导向",
+      "工作责任心",
+      "责任心强",
+      "自我管理"
+    ]
+  },
+  {
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "title": "Blender 建模入门",
+    "url": "https://www.bilibili.com/video/BV1BZGy6sEwk/",
+    "skills": [
+      "Blender",
+      "三维建模",
+      "3D建模",
+      "三维设计",
+      "3D渲染"
+    ]
+  },
+  {
+    "publisher": "Maxon",
+    "kind": "教程",
+    "title": "Cinema 4D 快速入门",
+    "url": "https://help.maxon.net/c4d/en-us/Content/html/CINEMA_4D_QUICKSTART.html",
+    "skills": [
+      "C4D",
+      "Cinema 4D",
+      "Cinema4D"
+    ]
+  },
+  {
+    "publisher": "Adobe",
+    "kind": "教程",
+    "title": "在 Premiere 中编辑视频",
+    "url": "https://helpx.adobe.com/cn/premiere/desktop/edit-projects/intro-to-editing/edit-video-in-premiere.html",
+    "skills": [
+      "Premiere",
+      "Premiere Pro",
+      "视频剪辑",
+      "视频制作",
+      "短视频制作",
+      "视频编辑",
+      "视频后期",
+      "剪辑",
+      "PR",
+      "短视频"
+    ]
+  },
+  {
+    "publisher": "ASQ",
+    "kind": "图解",
+    "title": "8D 问题解决方法（PDF）",
+    "url": "https://asq.org/-/media/public/wqm/ASQ-WQM26-01_EightDisciplines-8D.pdf",
+    "skills": [
+      "8D",
+      "8D报告",
+      "质量问题分析",
+      "客户质量反馈",
+      "质量预防"
+    ]
+  },
+  {
+    "publisher": "ASQ",
+    "kind": "指南",
+    "title": "失效模式与影响分析",
+    "url": "https://asq.org/quality-resources/articles/failure-mode-and-effect-analysis-fmea?id=191be3dc32e1431a81bdd867614ab2f3",
+    "skills": [
+      "FMEA",
+      "PFMEA",
+      "DFMEA"
+    ]
+  },
+  {
+    "publisher": "ASQ",
+    "kind": "指南",
+    "title": "统计过程控制与质量工具",
+    "url": "https://asq.org/quality-resources/statistical-process-control",
+    "skills": [
+      "SPC",
+      "统计过程控制",
+      "控制图",
+      "质量数据统计",
+      "过程质量管控",
+      "质量问题分析"
+    ]
+  },
+  {
+    "publisher": "NIST",
+    "kind": "教材",
+    "title": "实验设计基础",
+    "url": "https://itl.nist.gov/div898/handbook/pri/section1/pri11.htm",
+    "skills": [
+      "实验设计",
+      "DOE",
+      "试验设计",
+      "实验方案"
+    ]
+  },
+  {
+    "publisher": "浙江大学",
+    "kind": "课程",
+    "title": "C 语言程序设计",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=121004",
+    "skills": [
+      "C",
+      "C语言",
+      "C 语言"
+    ]
+  },
+  {
+    "publisher": "Oracle",
+    "kind": "实操",
+    "title": "在 SQL Developer 中连接数据库",
+    "url": "https://docs.oracle.com/en/database/oracle/oracle-database/tutorial-create-conn/index.html",
+    "skills": [
+      "Oracle",
+      "Oracle数据库",
+      "Oracle Database"
+    ]
+  },
+  {
+    "publisher": "Spring",
+    "kind": "实操",
+    "title": "创建 RESTful Web 服务",
+    "url": "https://spring.io/guides/gs/rest-service/",
+    "skills": [
+      "RESTful API",
+      "REST API",
+      "RESTful",
+      "接口开发",
+      "API开发",
+      "Web服务"
+    ]
+  },
+  {
+    "publisher": "Apache Dubbo",
+    "kind": "实操",
+    "title": "用 Spring Boot 创建 Dubbo 服务",
+    "url": "https://dubbo.apache.org/zh-cn/overview/mannual/java-sdk/quick-start/starter/",
+    "skills": [
+      "Dubbo",
+      "微服务",
+      "RPC",
+      "服务治理",
+      "分布式",
+      "分布式系统"
+    ]
+  },
+  {
+    "publisher": "Microsoft Learn",
+    "kind": "指南",
+    "title": "微服务架构设计",
+    "url": "https://learn.microsoft.com/zh-cn/azure/architecture/guide/architecture-styles/microservices",
+    "skills": [
+      "微服务",
+      "服务架构",
+      "Spring Cloud",
+      "系统架构",
+      "架构设计",
+      "软件架构",
+      "分布式",
+      "分布式系统",
+      "独立设计可扩展后端服务的能力"
+    ]
+  },
+  {
+    "publisher": "Python",
+    "kind": "文档",
+    "title": "unittest 单元测试框架",
+    "url": "https://docs.python.org/zh-cn/3/library/unittest.html",
+    "skills": [
+      "单元测试",
+      "自动化测试",
+      "unittest",
+      "测试用例"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "销售管理",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1452649168",
+    "skills": [
+      "销售经验",
+      "销售管理",
+      "销售技巧",
+      "销售能力",
+      "电话销售",
+      "销售",
+      "客户开发",
+      "销售计划",
+      "拓展客户",
+      "销售流程",
+      "销售技能",
+      "市场拓展",
+      "商务拓展",
+      "客户关系管理",
+      "开发客户",
+      "销售策略",
+      "销售业务",
+      "销售工作",
+      "销售目标",
+      "开发新客户",
+      "市场开拓",
+      "课程咨询",
+      "课程顾问",
+      "电话销售经验",
+      "意向客户跟进",
+      "微信联系意向客户",
+      "销售转化"
+    ]
+  },
+  {
+    "publisher": "AIAG",
+    "kind": "指南",
+    "title": "汽车行业质量核心工具",
+    "url": "https://www.aiag.org/expertise-areas/quality/quality-core-tools",
+    "skills": [
+      "IATF16949",
+      "IATF 16949",
+      "PPAP",
+      "APQP",
+      "SPC",
+      "FMEA",
+      "MSA",
+      "汽车行业质量工具",
+      "质量体系"
+    ]
+  },
+  {
+    "publisher": "黄河水利职业技术大学",
+    "kind": "课程",
+    "title": "平面广告设计",
+    "url": "https://www.icourse163.org/course/YRCTI-1003368031",
+    "skills": [
+      "平面设计",
+      "品牌设计",
+      "视觉设计",
+      "图文设计",
+      "海报设计",
+      "平面广告设计",
+      "宣传物料设计",
+      "设计创意",
+      "海报",
+      "包装设计",
+      "平面排版",
+      "广告设计",
+      "门店视觉物料设计"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "面向对象程序设计",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1003791002",
+    "skills": [
+      "面向对象",
+      "设计模式",
+      "面向对象编程",
+      "面向对象设计",
+      "OOP"
+    ]
+  },
+  {
+    "publisher": "Midjourney",
+    "kind": "指南",
+    "title": "Midjourney 快速入门",
+    "url": "https://docs.midjourney.com/hc/en-us/articles/33329261836941-Getting-Started-Guide/",
+    "skills": [
+      "Midjourney",
+      "AI绘图",
+      "AI",
+      "人工智能绘图"
+    ]
+  },
+  {
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "title": "采购与供应管理",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450873205",
+    "skills": [
+      "采购",
+      "采购流程",
+      "采购管理",
+      "采购计划",
+      "供应商管理",
+      "供应商开发",
+      "供应链管理",
+      "供应商评估",
+      "采购谈判",
+      "物料采购",
+      "询价",
+      "采购订单",
+      "供应商沟通",
+      "独立处理复杂的供应商事务",
+      "供应商绩效考核",
+      "供应商资源",
+      "维护供应商关系",
+      "建立合格供应商档案",
+      "供应商资料审核"
+    ]
+  },
+  {
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "title": "尚硅谷 Git 与 GitHub 基础",
+    "url": "https://www.bilibili.com/video/BV1pW411A7a5/",
+    "skills": [
+      "Git",
+      "GitHub",
+      "版本控制",
+      "软件开发"
+    ]
+  },
+  {
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "title": "黑马程序员 Docker 部署实战",
+    "url": "https://www.bilibili.com/video/BV1HP4118797/",
+    "skills": [
+      "Docker",
+      "Docker Compose",
+      "容器化"
+    ]
+  },
+  {
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "title": "尚硅谷 Vue 3 与 TypeScript",
+    "url": "https://www.bilibili.com/video/BV1Za4y1r7KE/",
+    "skills": [
+      "Vue",
+      "Vue3",
+      "TypeScript",
+      "Vue.js"
+    ]
+  },
+  {
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "title": "黑马程序员 JavaScript 入门",
+    "url": "https://www.bilibili.com/video/BV1ux411d75J/",
+    "skills": [
+      "JS",
+      "JavaScript",
+      "前端开发"
+    ]
+  },
+  {
+    "publisher": "哔哩哔哩",
+    "kind": "视频",
+    "title": "Office 办公软件基础",
+    "url": "https://www.bilibili.com/video/BV1ACnXz4EpF/",
+    "skills": [
+      "Office",
+      "Microsoft Office",
+      "Word",
+      "Excel",
+      "PowerPoint",
+      "Office办公软件",
+      "办公软件",
+      "办公自动化"
+    ]
+  },
+  {
+    "skills": [
+      "CI/CD",
+      "持续集成",
+      "持续部署",
+      "GitHub Actions",
+      "持续集成与持续部署",
+      "CI/CD流水线"
+    ],
+    "title": "GitHub Actions 快速入门",
+    "publisher": "GitHub Docs",
+    "kind": "教程",
+    "url": "https://docs.github.com/zh/actions/get-started/quickstart"
+  },
+  {
+    "skills": [
+      "Cython"
+    ],
+    "title": "Cython 基础教程",
+    "publisher": "Cython 文档",
+    "kind": "教程",
+    "url": "https://cython.readthedocs.io/en/latest/src/tutorial/cython_tutorial.html"
+  },
+  {
+    "skills": [
+      "JVM",
+      "JVM 调优",
+      "Java 虚拟机"
+    ],
+    "title": "Java 虚拟机结构",
+    "publisher": "Oracle",
+    "kind": "教程",
+    "url": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html"
+  },
+  {
+    "skills": [
+      "Jupyter",
+      "JupyterLab",
+      "Jupyter Notebook"
+    ],
+    "title": "在浏览器中试用 Jupyter",
+    "publisher": "Project Jupyter",
+    "kind": "教程",
+    "url": "https://jupyter.org/try"
+  },
+  {
+    "skills": [
+      "Kubeflow",
+      "Kubeflow Pipelines",
+      "AI",
+      "人工智能"
+    ],
+    "title": "运行第一个机器学习流水线",
+    "publisher": "Kubeflow",
+    "kind": "教程",
+    "url": "https://www.kubeflow.org/docs/components/pipelines/getting-started/"
+  },
+  {
+    "skills": [
+      "MLflow",
+      "MLflow Tracking",
+      "AI",
+      "人工智能"
+    ],
+    "title": "跟踪机器学习实验",
+    "publisher": "MLflow",
+    "kind": "教程",
+    "url": "https://mlflow.org/docs/latest/ml/tracking/quickstart/"
+  },
+  {
+    "skills": [
+      "Numba"
+    ],
+    "title": "Numba 即时编译入门",
+    "publisher": "Numba",
+    "kind": "教程",
+    "url": "https://numba.readthedocs.io/en/stable/user/5minguide.html"
+  },
+  {
+    "skills": [
+      "Optuna",
+      "超参数优化"
+    ],
+    "title": "用 Optuna 优化超参数",
+    "publisher": "Optuna",
+    "kind": "教程",
+    "url": "https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/001_first.html"
+  },
+  {
+    "skills": [
+      "PHP"
+    ],
+    "title": "PHP 简明教程",
+    "publisher": "PHP 手册",
+    "kind": "教程",
+    "url": "https://www.php.net/manual/zh/tutorial.php"
+  },
+  {
+    "skills": [
+      "Ray",
+      "Ray Core"
+    ],
+    "title": "Ray 并行任务入门",
+    "publisher": "Ray 文档",
+    "kind": "教程",
+    "url": "https://docs.ray.io/en/latest/ray-overview/getting-started.html"
+  },
+  {
+    "skills": [
+      "Rust"
+    ],
+    "title": "Rust 入门与第一个项目",
+    "publisher": "Rust 项目",
+    "kind": "教程",
+    "url": "https://rust-lang.org/zh-CN/learn/get-started/"
+  },
+  {
+    "skills": [
+      "Tornado"
+    ],
+    "title": "编写 Tornado Web 应用",
+    "publisher": "Tornado 文档",
+    "kind": "教程",
+    "url": "https://www.tornadoweb.org/en/stable/guide/structure.html"
+  },
+  {
+    "skills": [
+      "WebSocket",
+      "WebSockets"
+    ],
+    "title": "编写 WebSocket 客户端",
+    "publisher": "MDN",
+    "kind": "教程",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/API/WebSockets_API/Writing_WebSocket_client_applications"
+  },
+  {
+    "skills": [
+      "asyncio",
+      "异步编程",
+      "Python 协程"
+    ],
+    "title": "asyncio 协程和任务",
+    "publisher": "Python 文档",
+    "kind": "教程",
+    "url": "https://docs.python.org/zh-cn/3/library/asyncio-task.html"
+  },
+  {
+    "skills": [
+      "JDK 或框架升级",
+      "JDK 升级"
+    ],
+    "title": "JDK 迁移准备和升级步骤",
+    "publisher": "Oracle",
+    "kind": "教程",
+    "url": "https://docs.oracle.com/en/java/javase/21/migrate/preparing-migration.html"
+  },
+  {
+    "skills": [
+      "缓存",
+      "缓存组件",
+      "缓存策略优化",
+      "Redis 缓存",
+      "缓存淘汰"
+    ],
+    "title": "Redis 缓存淘汰与内存管理",
+    "publisher": "Redis",
+    "kind": "教程",
+    "url": "https://redis.io/docs/latest/develop/reference/eviction/"
+  },
+  {
+    "skills": [
+      "GPU集群",
+      "GPU 调度",
+      "GPU 集群"
+    ],
+    "title": "使用 Kubernetes 调度 GPU",
+    "publisher": "Kubernetes",
+    "kind": "教程",
+    "url": "https://kubernetes.io/zh-cn/docs/tasks/manage-gpus/scheduling-gpus/"
+  },
+  {
+    "skills": [
+      "数据库设计",
+      "规范化设计",
+      "关系型数据库",
+      "数据库规范化"
+    ],
+    "title": "数据模型与规范化基础",
+    "publisher": "Microsoft Learn",
+    "kind": "教程",
+    "url": "https://learn.microsoft.com/zh-cn/office/troubleshoot/access/database-normalization-description"
+  },
+  {
+    "skills": [
+      "PyTorch",
+      "深度学习",
+      "神经网络",
+      "机器学习"
+    ],
+    "title": "PyTorch 快速入门",
+    "publisher": "PyTorch",
+    "kind": "教程",
+    "url": "https://pytorch.org/tutorials/beginner/basics/quickstart_tutorial.html"
+  },
+  {
+    "skills": [
+      "TensorFlow",
+      "深度学习",
+      "机器学习",
+      "Keras"
+    ],
+    "title": "TensorFlow 初学者快速入门",
+    "publisher": "TensorFlow",
+    "kind": "教程",
+    "url": "https://www.tensorflow.org/tutorials/quickstart/beginner?hl=zh-cn"
+  },
+  {
+    "skills": [
+      "Node.js",
+      "NodeJS",
+      "Node"
+    ],
+    "title": "Node.js 简介",
+    "publisher": "Node.js",
+    "kind": "教程",
+    "url": "https://nodejs.org/zh-cn/learn/getting-started/introduction-to-nodejs"
+  },
+  {
+    "skills": [
+      "HTML",
+      "HTML5"
+    ],
+    "title": "你的第一个 HTML 页面",
+    "publisher": "MDN",
+    "kind": "教程",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax"
+  },
+  {
+    "skills": [
+      "CSS",
+      "CSS3",
+      "网页布局"
+    ],
+    "title": "CSS 入门实战",
+    "publisher": "MDN",
+    "kind": "教程",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Styling_basics/Getting_started"
+  },
+  {
+    "skills": [
+      "5Why",
+      "5 Why",
+      "五问法",
+      "根因分析"
+    ],
+    "title": "五个为什么与原因排查",
+    "publisher": "ASQ",
+    "kind": "指南",
+    "url": "https://asq.org/quality-resources/five-whys"
+  },
+  {
+    "skills": [
+      "QC 七大工具",
+      "QC七大手法",
+      "QC七大工具",
+      "质量管理工具",
+      "质量七大工具"
+    ],
+    "title": "质量管理七种基础工具",
+    "publisher": "ASQ",
+    "kind": "指南",
+    "url": "https://asq.org/quality-resources/seven-basic-quality-tools"
+  },
+  {
+    "skills": [
+      "ISO9001",
+      "ISO9001经验",
+      "ISO体系",
+      "ISO 9001",
+      "质量体系"
+    ],
+    "title": "ISO 9001 质量管理体系概览",
+    "publisher": "ASQ",
+    "kind": "指南",
+    "url": "https://asq.org/quality-resources/iso-9001"
+  },
+  {
+    "skills": [
+      "classroom management",
+      "classroom management skills",
+      "classroom organization",
+      "classroom activities",
+      "课堂管理"
+    ],
+    "title": "课堂管理和教学活动",
+    "publisher": "British Council",
+    "kind": "指南",
+    "url": "https://www.teachingenglish.org.uk/professional-development/teachers/managing-the-lesson?page=0"
+  },
+  {
+    "skills": [
+      "lesson preparation",
+      "teaching plans",
+      "classroom teaching",
+      "curriculum system",
+      "教学设计"
+    ],
+    "title": "设计课程与教学计划",
+    "publisher": "British Council",
+    "kind": "指南",
+    "url": "https://www.teachingenglish.org.uk/professional-development/teachers/planning-lessons-and-courses"
+  },
+  {
+    "skills": [
+      "learning assessment",
+      "评估学生学习效果",
+      "教学评估"
+    ],
+    "title": "学习评估方法",
+    "publisher": "British Council",
+    "kind": "指南",
+    "url": "https://www.teachingenglish.org.uk/professional-development/teachers/assessing-learning"
+  },
+  {
+    "skills": [
+      "Phonics",
+      "英语拼读",
+      "自然拼读",
+      "pronunciation"
+    ],
+    "title": "英语发音与拼读练习",
+    "publisher": "British Council",
+    "kind": "指南",
+    "url": "https://learnenglishkids.britishcouncil.org/speak-spell/sounds"
+  },
+  {
+    "skills": [
+      "问题排查能力",
+      "故障排查",
+      "问题排查",
+      "排查问题"
+    ],
+    "title": "问题排查方法",
+    "publisher": "Google SRE",
+    "kind": "指南",
+    "url": "https://sre.google/sre-book/effective-troubleshooting/"
+  },
+  {
+    "skills": [
+      "进度管理",
+      "交期管控",
+      "项目计划",
+      "Project"
+    ],
+    "title": "Project 帮助和学习",
+    "publisher": "Microsoft 支持",
+    "kind": "指南",
+    "url": "https://support.microsoft.com/zh-cn/project"
+  },
+  {
+    "skills": [
+      "BOM清单",
+      "BOM",
+      "物料清单",
+      "bom编码"
+    ],
+    "title": "配置物料清单",
+    "publisher": "Odoo 文档",
+    "kind": "指南",
+    "url": "https://www.odoo.com/documentation/19.0/zh_CN/applications/inventory_and_mrp/manufacturing/basic_setup/bill_configuration.html"
+  },
+  {
+    "skills": [
+      "Adobe Creative Suite",
+      "Adobe Creative Cloud",
+      "Adobe",
+      "创意工具",
+      "图文编辑"
+    ],
+    "title": "Adobe 创意工具教程",
+    "publisher": "Adobe Learn",
+    "kind": "指南",
+    "url": "https://www.adobe.com/learn"
+  },
+  {
+    "skills": [
+      "interaction design",
+      "界面交互",
+      "原型设计",
+      "交互原型"
+    ],
+    "title": "用 Figma 创建交互原型",
+    "publisher": "Figma Help",
+    "kind": "指南",
+    "url": "https://help.figma.com/hc/en-us/articles/360040314193-Guide-to-prototyping-in-Figma"
+  },
+  {
+    "skills": [
+      "AutoCAD",
+      "CAD",
+      "机械图纸绘制",
+      "工程制图"
+    ],
+    "title": "AutoCAD 快速入门",
+    "publisher": "Autodesk",
+    "kind": "指南",
+    "url": "https://www.autodesk.com/learn/ondemand/course/autocad-quick-start-guide"
+  },
+  {
+    "skills": [
+      "CNC 加工中心",
+      "CNC 工艺",
+      "CNC 车铣钻加工",
+      "CNC机加",
+      "CNC",
+      "数控机床",
+      "数控编程",
+      "数控加工",
+      "机械制造及其自动化"
+    ],
+    "title": "数控机床加工工艺与编程",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1206248804"
+  },
+  {
+    "skills": [
+      "机械设计",
+      "3D结构设计",
+      "机械装配图的设计与优化",
+      "机械设计及自动化",
+      "机械设计制造",
+      "机械工程师经验",
+      "结构设计",
+      "零件设计",
+      "机械结构设计",
+      "机械制造及其自动化"
+    ],
+    "title": "机械设计基础",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/-1001595002"
+  },
+  {
+    "skills": [
+      "UG NX",
+      "NXUG",
+      "NX UG",
+      "三维建模",
+      "UG软件",
+      "3D结构设计",
+      "UG建模",
+      "NX建模"
+    ],
+    "title": "CAD（UG）",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/SQC-1001754048"
+  },
+  {
+    "skills": [
+      "英语教学",
+      "English teaching experience",
+      "classroom activities",
+      "classroom teaching",
+      "teaching aids and props",
+      "teaching plans",
+      "teaching research",
+      "teaching young children",
+      "课程设计",
+      "教学活动",
+      "小学英语",
+      "lesson preparation"
+    ],
+    "title": "小学英语教学设计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1001702010"
+  },
+  {
+    "skills": [
+      "pronunciation",
+      "英语发音",
+      "英语语音",
+      "英语口语"
+    ],
+    "title": "英语语音",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1206297821"
+  },
+  {
+    "skills": [
+      "短视频",
+      "短视频达人",
+      "短视频制作",
+      "抖音",
+      "视频号",
+      "孵化抖音号",
+      "视频运营",
+      "短视频运营",
+      "短视频拍摄",
+      "短视频剪辑",
+      "内容策划",
+      "短视频拍摄剪辑",
+      "图片和视频的拍摄"
+    ],
+    "title": "短视频创作与运营",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/NENU-1463115163"
+  },
+  {
+    "skills": [
+      "摄影",
+      "摄影技术",
+      "摄影摄像",
+      "摄像设备",
+      "摄影设备",
+      "操作摄影",
+      "图片和视频的拍摄",
+      "拍摄",
+      "摄影摄像设备"
+    ],
+    "title": "摄影基础",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450356176"
+  },
+  {
+    "skills": [
+      "微信营销",
+      "微信公众号运营",
+      "微信运营",
+      "公众号运营",
+      "微信公众平台",
+      "公众号",
+      "微信公众号",
+      "图文编辑"
+    ],
+    "title": "微信公众号运营管理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450286375"
+  },
+  {
+    "skills": [
+      "新媒体",
+      "新媒体运营",
+      "微信营销",
+      "社群运营",
+      "社交媒体营销",
+      "抖音",
+      "视频号",
+      "市场开发活动",
+      "新媒体营销",
+      "内容营销"
+    ],
+    "title": "新媒体营销",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450329211"
+  },
+  {
+    "skills": [
+      "品牌形象设计",
+      "视觉识别体系",
+      "品牌识别",
+      "品牌设计",
+      "VI设计",
+      "平面设计",
+      "视觉设计",
+      "品牌视觉",
+      "审美判断"
+    ],
+    "title": "品牌形象设计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450381208"
+  },
+  {
+    "skills": [
+      "cross-cultural communication",
+      "跨文化交际",
+      "跨文化沟通",
+      "跨文化沟通能力"
+    ],
+    "title": "英语跨文化交际",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/ZZU-1466079207"
+  },
+  {
+    "skills": [
+      "采购与供应链管理",
+      "维护供应商关系",
+      "供应商绩效考核",
+      "供应商资源",
+      "建立合格供应商档案",
+      "供应商评估",
+      "独立处理复杂的供应商事务",
+      "供应商资料审核",
+      "交期管控",
+      "采购跟单",
+      "供应商管理",
+      "采购管理",
+      "供应商开发"
+    ],
+    "title": "采购与供应链管理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1451543227"
+  },
+  {
+    "skills": [
+      "成本核算",
+      "费用核算",
+      "成本会计",
+      "成本管理",
+      "费用管理"
+    ],
+    "title": "成本会计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450442161"
+  },
+  {
+    "skills": [
+      "出纳",
+      "出纳实务",
+      "日常账务核查",
+      "银行存款",
+      "银行支付",
+      "现金管理",
+      "资金结算",
+      "账务事项支撑管理"
+    ],
+    "title": "出纳实务",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/HEPSVE-1003246013"
+  },
+  {
+    "skills": [
+      "家装施工工艺",
+      "工地现场设计类调整",
+      "室内装饰材料",
+      "室内装修",
+      "室内施工图",
+      "施工工艺",
+      "家装工艺",
+      "设计落地效果"
+    ],
+    "title": "室内装饰材料与施工工艺",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1003545059"
+  },
+  {
+    "skills": [
+      "室内设计",
+      "家装室内设计",
+      "空间设计",
+      "室内方案设计",
+      "家居空间设计"
+    ],
+    "title": "室内设计基础",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1002701020"
+  },
+  {
+    "skills": [
+      "财务报表分析",
+      "财务分析",
+      "报表",
+      "报表制作",
+      "出具报表",
+      "报表附注",
+      "会计报表",
+      "财务报表"
+    ],
+    "title": "财务报表分析",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1002750003"
+  },
+  {
+    "skills": [
+      "3ds Max",
+      "3dsmax",
+      "3D建模",
+      "三维建模",
+      "3D 渲染",
+      "3D渲染",
+      "独立设计场景"
+    ],
+    "title": "3dsMax三维建模技术",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1003541126"
+  },
+  {
+    "skills": [
+      "职业规划",
+      "职业生涯规划",
+      "职业发展",
+      "生涯规划"
+    ],
+    "title": "大学生职业生涯规划",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450190161"
+  },
+  {
+    "skills": [
+      "市场调研",
+      "市场调查",
+      "市场调研与预测",
+      "市场洞察力",
+      "市场洞察",
+      "市场分析",
+      "了解客户心理"
+    ],
+    "title": "市场调研与预测",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1003382014"
+  },
+  {
+    "skills": [
+      "关系型数据库",
+      "关系型数据库操作",
+      "数据库设计",
+      "数据库原理",
+      "数据库开发",
+      "SQL",
+      "数据建模"
+    ],
+    "title": "数据库系统概论",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1002199005"
+  },
+  {
+    "skills": [
+      "仓储管理",
+      "库存控制",
+      "库存管理",
+      "客户退货上架对接",
+      "仓库管理",
+      "出入库管理",
+      "物料管理",
+      "仓储物流"
+    ],
+    "title": "仓储管理与库存控制",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/ECJTU-1461539172"
+  },
+  {
+    "skills": [
+      "信息设计",
+      "信息图形设计",
+      "信息可视化",
+      "图表设计",
+      "信息图表"
+    ],
+    "title": "信息设计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/SDU-1205721815?tid=1487086442"
+  },
+  {
+    "skills": [
+      "人际能力",
+      "社交礼仪",
+      "人际交往",
+      "商务礼仪",
+      "亲和力",
+      "有亲和力"
+    ],
+    "title": "礼仪文化与有效沟通",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1450303546"
+  },
+  {
+    "skills": [
+      "AI 辅助生成工具",
+      "AI协作创作工具",
+      "AIGC",
+      "AI辅助设计",
+      "AI绘画",
+      "AI生成工具",
+      "产品造型设计",
+      "AI",
+      "人工智能"
+    ],
+    "title": "AIGC与产品造型设计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/WHU-1486651163"
+  },
+  {
+    "skills": [
+      "图文",
+      "图文设计",
+      "图文编辑",
+      "新媒体设计",
+      "图像处理",
+      "图文排版",
+      "平面设计",
+      "设计模板",
+      "设计源文件"
+    ],
+    "title": "新媒体设计之图形图像处理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/FJNU-1206676825"
+  },
+  {
+    "skills": [
+      "电商设计",
+      "电商视觉设计",
+      "网店美工",
+      "视觉营销",
+      "电商美工",
+      "活动页面设计"
+    ],
+    "title": "电子商务视觉设计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/NJCIT-1471829168"
+  },
+  {
+    "skills": [
+      "税务",
+      "纳税申报",
+      "发票管理",
+      "税费计算",
+      "税务核查",
+      "税务风险",
+      "增值税发票管理系统操作",
+      "发票的开具",
+      "开票开具发票申请",
+      "税务申报"
+    ],
+    "title": "税费计算与申报",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/JSSVC-1207074803"
+  },
+  {
+    "skills": [
+      "机电设备经验",
+      "机电设备",
+      "自动化机械经验",
+      "自动化生产线",
+      "设备维护保养",
+      "现场工程部署",
+      "设备交付",
+      "设备调试",
+      "自动化设备"
+    ],
+    "title": "自动化生产线安装与调试",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/BITC-1461955173"
+  },
+  {
+    "skills": [
+      "生产工艺",
+      "机械制造技术",
+      "机械加工",
+      "制造工艺"
+    ],
+    "title": "机械制造技术基础",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1003482003"
+  },
+  {
+    "skills": [
+      "普通话标准",
+      "普通话",
+      "普通话语音",
+      "普通话二甲",
+      "普通话二乙"
+    ],
+    "title": "普通话语音和播音发声",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/-1001794029"
+  },
+  {
+    "skills": [
+      "设计成本",
+      "产品成本",
+      "成本管理",
+      "成本核算"
+    ],
+    "title": "成本核算与管理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/SZIT-1468453163"
+  },
+  {
+    "skills": [
+      "teaching certificates",
+      "CELTA",
+      "英语教学资格"
+    ],
+    "title": "CELTA 英语教学资质和课程要求",
+    "publisher": "剑桥英语",
+    "kind": "指南",
+    "url": "https://www.cambridgeenglish.org/educators-organisations/professional-development/teaching-qualifications/celta/"
+  },
+  {
+    "skills": [
+      "工程设计",
+      "非标设计经验",
+      "机械设计",
+      "非标机械设计",
+      "机械原理"
+    ],
+    "title": "机械原理及设计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/BUAA-1206459805"
+  },
+  {
+    "skills": [
+      "衍生品设计",
+      "文创设计",
+      "文创产品设计"
+    ],
+    "title": "文创产品设计",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1452074186"
+  },
+  {
+    "skills": [
+      "软件工程",
+      "软件设计",
+      "软件维护",
+      "代码可维护性",
+      "软件开发",
+      "软件工程基础",
+      "软件项目",
+      "程序设计"
+    ],
+    "title": "软件工程",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/PKU-1003177002"
+  },
+  {
+    "skills": [
+      "经营者意识",
+      "老板思维",
+      "创业管理",
+      "经营思维"
+    ],
+    "title": "创业管理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1002601047"
+  },
+  {
+    "skills": [
+      "ChatGPT",
+      "AI",
+      "人工智能"
+    ],
+    "title": "了解 ChatGPT 及使用方式",
+    "publisher": "OpenAI",
+    "kind": "入门",
+    "url": "https://help.openai.com/zh-hans-cn/articles/12677804-what-is-chatgpt-faq"
+  },
+  {
+    "skills": [
+      "GPT Image",
+      "ChatGPT 图像",
+      "AI绘图",
+      "AI绘画"
+    ],
+    "title": "在 ChatGPT 中创作和编辑图像",
+    "publisher": "OpenAI",
+    "kind": "实操",
+    "url": "https://help.openai.com/zh-hans-cn/articles/11084440-images-in-chatgpt"
+  },
+  {
+    "skills": [
+      "Claude",
+      "AI",
+      "人工智能"
+    ],
+    "title": "Claude 入门",
+    "publisher": "Anthropic",
+    "kind": "入门",
+    "url": "https://support.claude.com/zh-CN/articles/8114491-%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-claude"
+  },
+  {
+    "skills": [
+      "Claude Design"
+    ],
+    "title": "Claude Design 入门",
+    "publisher": "Anthropic",
+    "kind": "入门",
+    "url": "https://support.claude.com/zh-CN/articles/14604416-%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-claude-design"
+  },
+  {
+    "skills": [
+      "Nano Banana",
+      "Gemini 图片",
+      "Gemini",
+      "AI",
+      "人工智能"
+    ],
+    "title": "使用 Gemini 生成与编辑图片",
+    "publisher": "Google",
+    "kind": "实操",
+    "url": "https://support.google.com/gemini/answer/14286560?hl=zh-Hans"
+  },
+  {
+    "skills": [
+      "图像视频资料的管理",
+      "设计资料",
+      "素材管理",
+      "Adobe Bridge",
+      "创意资源管理"
+    ],
+    "title": "用 Adobe Bridge 整理创意资源",
+    "publisher": "Adobe",
+    "kind": "实操",
+    "url": "https://helpx.adobe.com/cn/bridge/desktop/organize-and-find-files/organize-files-and-folders/organize-content-in-creative-cloud-libraries.html"
+  },
+  {
+    "skills": [
+      "自动化工具使用经验",
+      "Power Automate",
+      "办公自动化",
+      "流程自动化",
+      "桌面自动化"
+    ],
+    "title": "用 Power Automate 自动执行桌面任务",
+    "publisher": "Microsoft Learn",
+    "kind": "实操",
+    "url": "https://learn.microsoft.com/zh-cn/power-automate/desktop-flows/desktop-automation"
+  },
+  {
+    "skills": [
+      "优化设计方案",
+      "设计优化",
+      "现代设计方法",
+      "机械优化设计"
+    ],
+    "title": "现代设计方法",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/detail.htm?cid=1449932178"
+  },
+  {
+    "skills": [
+      "领导力",
+      "团队管理",
+      "组织协调",
+      "团队建设",
+      "组织能力"
+    ],
+    "title": "领导力与团队管理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/UESTC-1002128009"
+  },
+  {
+    "skills": [
+      "客户关系管理",
+      "CRM",
+      "客户资源",
+      "客户维护",
+      "客户管理"
+    ],
+    "title": "客户关系管理",
+    "publisher": "中国大学 MOOC",
+    "kind": "课程",
+    "url": "https://www.icourse163.org/course/SWPU-1473665169"
+  }
+]

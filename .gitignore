@@ -61,3 +61,6 @@ collectors/boss-zhipin-scraper/assets/reward-qr.png
 Thumbs.db
 .DS_Store
 
+# Private career data, also when using a custom catalog path
+*.career.db
+*.career.db-*

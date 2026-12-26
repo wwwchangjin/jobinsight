@@ -1,6 +1,68 @@
-# JobInsight 2.0
+# JobInsight
 
-《基于 LLM 的招聘信息采集与岗位技能智能分析系统》。当前版本包含招聘 JSON 适配、SQLite、DeepSeek 结构化抽取、FastAPI、Vue 可视化、技能差距分析，以及 BOSS Manifest 批次编排、预检和安全导入。项目不包含 RAG 或复杂 Agent。
+在同一套系统里查看岗位数据、核对技能来源、用简历匹配岗位，再把技能差距转成可跟踪的练习。
+
+## 在 Windows 上运行
+
+- **已有开发环境**　双击 `启动系统.cmd` 读取本机配置的岗位库，或双击 `启动演示.cmd` 使用独立的 64 个合成岗位。启动后浏览器会打开本地地址，按 Ctrl+C 关闭服务。在终端设置环境变量 `JOBINSIGHT_NO_BROWSER=1` 可只打印地址。
+- **离线演示压缩包**　完整解压到可写目录后运行 `启动演示.cmd`。包内已包含 Python 运行环境和前端。可以上传同目录的 `示例简历.txt`。无需密钥即可使用本地分析、学习计划、岗位问答和采集实验室。访问外部课程和选用第三方模型需要网络。
+- **全新源码目录**　安装 64 位 Python 3.11 和 Node.js 22.12 或更高的兼容版本，在项目根目录运行以下命令。
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+.\启动演示.cmd
+```
+
+修改前端后请重新运行 `npm.cmd --prefix frontend run build`。演示模式跳过项目 `.env`，首次运行用本机回环接口和 CSV 建立 `data/showcase.db`，后续只复用经过来源校验的演示库。常规模式使用 `JOBINSIGHT_API_DB_PATH` 指向已有岗位库。不要把个人数据库、原始招聘数据或密钥放进分享包。
+
+## 体验系统
+
+1. 从“简历匹配”导入 PDF、DOCX、TXT、Markdown 或图片，也可以粘贴文本。文件上限为 8 MB，文字上限为 8 万字符。PDF 最多 8 页，其中最多 4 页需要扫描识别。图片与扫描页使用本机 Windows OCR，识别不可用时可改为粘贴文字。文件和全文在服务端内存中处理，不写入数据库，不交给大模型。
+2. 核对技能和条件，选择岗位或粘贴自己的招聘要求。专业技能按 2 分、通用能力按 1 分计算加权覆盖率，学历与经验单独对照。覆盖率只衡量材料中体现的技能。可勾选希望先学的项目，模拟补齐后的变化。
+   在“核对信息”步骤选择“批量对比岗位表”，可下载 CSV 模板或导入 JSON 数组。每批最多 100 条、512 KB。至少提供“岗位名称”和“岗位要求”。批量识别会跳过未找到明确要求或重复的记录，选择具体岗位后可以调整技能和加分项。岗位表不会写入公共岗位库。
+3. “就业建议”支持本地练习、可选 AI 建议和可搜索的资料库。课程和文档取自 `config/learning_resources.json`。标记为“搜索”的链接会将关键词带到 B 站。课程可能需要登录或选课。
+4. “岗位问答”用本地 BM25 与 TF-IDF 检索，展示统计范围和引文。可按需启用模型提取原文。“采集实验室”只请求本机合成接口，在临时库中比较采集策略。“数据质量”展示数据来源、人工复核及可用的本地评测。
+5. 登录后可保存评估、创建计划并跟踪进度。自定义岗位仅支持本地计划。清除本次简历不会删除已保存的记录，可在“技能评估”或“学习计划”中查看关联记录后单独删除。
+
+### 开发验证
+
+运行过演示模式后，从项目根目录执行下列命令即可用合成数据验证主要功能。
+
+```powershell
+$env:PYTHONPATH = "$PWD\backend;$PWD"
+$env:JOBINSIGHT_API_DB_PATH = "data/showcase.db"
+$env:JOBINSIGHT_DEMO_MODE = "1"
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_resume_matching.py" -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_insight_studio.py" -v
+npm.cmd --prefix frontend run test:unit
+```
+
+关闭测试终端可恢复原来的环境变量。构建独立 Windows x64 演示包时，在已完成前端构建的源码目录运行 `.\.venv\Scripts\python.exe scripts\build_portable.py dist\JobInsight-Windows-x64.zip`。请选择新文件名，脚本会拒绝覆盖已有压缩包。
+
+## 个人档案和学习计划
+
+沿用 FastAPI、SQLite 和 Vue。启动步骤见下方。首次启动会在 API 岗位库旁建立独立的 `<库名>.career.db`，例如 `data/stage_c_demo.career.db`。该文件包含个人数据、会话摘要、评估、计划和向量。切换岗位库时会切换个人数据文件。备份时分别保管，勿提交或公开。
+
+1. 在“岗位库”搜索，或从概览中的职业分类进入。搜索条件和页码保存在地址栏。关键词搜索无需模型。
+2. 注册并填写个人档案。技能评估使用已保存的技能，真实岗位只使用能追溯到成功抽取及清洗文本的已接受 F3 技能。合成演示库使用示例抽取。没有可用技能的岗位仍可浏览。
+3. 从岗位详情或“技能评估”选择岗位，查看已匹配与未匹配项。历史记录保留评估时的输入，与原有按职业汇总的“就业建议”分开。
+4. 从评估结果打开“学习计划”，可直接生成本地计划。使用 DeepSeek 时需在当前标签页保存个人密钥。AI 生成及修订会产生模型请求和可能的费用。仅对允许展示且允许模型处理的来源启用。请求包括岗位标题、技能比对、最新保存的档案偏好和最多 30 条经历（每条说明最多 1200 字）。修订还会发送当前计划、近期 8 条修订和本次意见。不要在档案及反馈里填写敏感信息。
+5. 标记任务进度或选中一处独有文本进行局部修订。整体重新生成将替换任务并重置进度。失败的修订不写入历史。
+
+登录令牌及个人模型密钥使用浏览器 sessionStorage，同源脚本可访问。后端只保存令牌摘要，令牌有效期 24 小时。规划专用密钥随请求传递，不写入后端数据库。原有抽取使用服务端配置。就业建议可使用服务端密钥或按次输入个人密钥。默认用于本机开发，远程使用需配置 HTTPS、访问限制和匹配的 CORS 来源。
+
+### 可选的千问向量功能
+
+在本地 `.env` 配置 `JOBINSIGHT_QWEN_KEY` 后重启 API。更新档案向量和构建索引会向千问提交文本并可能计费。岗位索引只包含获准展示和进行模型处理的岗位的标题、领域、城市、行业及技能。使用当前 API 指向的数据库路径，先启动一次 API 完成初始化，再运行以下示例。
+
+```powershell
+python scripts/index_career_jobs.py --database data/stage_c_demo.db --allow-paid-requests
+```
+
+在岗位库勾选混合搜索并输入关键词。查询向量与本地索引计算余弦相似度，再按倒数排名融合关键词结果。库变更后可重新构建索引，过期条目会被跳过。未配置、无索引或服务异常时自动回退到关键词搜索。档案向量需在个人档案页手动更新，不会自动用于岗位排序。
 
 ## 环境
 
@@ -9,13 +71,15 @@
 - `python-dotenv`（仅用于本地 `.env` 凭据加载）
 - SQLite（Python `sqlite3`）
 
-## 快速开始
+## 分别运行后端与前端
+
+以下初始化命令用于新环境。已有环境可直接启动。若 Windows 上 Python 3.11 无法从含中文的路径加载可编辑安装，在项目根目录运行 `$env:PYTHONPATH = "$PWD\backend"`。完整回归测试依赖本机的采集、清洗和实验文件，只有演示数据时可单独执行 `python -m unittest discover -s tests -p test_career_workspace.py -v`。
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e .
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 python scripts\build_stage_c_demo.py --database data\stage_c_demo.db
 python -m unittest discover -s tests -v
 ```
@@ -24,7 +88,7 @@ python -m unittest discover -s tests -v
 
 ```powershell
 # 终端 1
-python -m uvicorn jobinsight.api.app:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn jobinsight.api.app:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 
 # 终端 2
 Set-Location frontend
@@ -47,7 +111,7 @@ python scripts\collect_gugudata_demo.py
 北京开放数据 A1 使用项目根目录 `.env` 中的 `BEIJING_OPEN_DATA_USER_KEY`，真实 URL 和密钥不会写入日志、报告或数据库。当前平台公开的旧版 JSON 地址对目标 `contentId` 实测返回 HTTP 404，因此只保留受限探针客户端，尚未启用正式 Collector：
 
 ```powershell
-Copy-Item .env.example .env  # 仅在 .env 不存在时执行
+if (!(Test-Path .env)) { Copy-Item .env.example .env }  # 仅在 .env 不存在时执行
 # 自行填写 BEIJING_OPEN_DATA_USER_KEY 后：
 python scripts\probe_beijing_api.py
 ```

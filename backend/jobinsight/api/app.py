@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from jobinsight.api.schemas import (
@@ -15,6 +16,11 @@ from jobinsight.api.schemas import (
     JobDetailResponse,
     JobListResponse,
 )
+from jobinsight import career
+from jobinsight.insight import api as insights
+from jobinsight.insight.learning import resources, suggested_practice
+from jobinsight.insight import evidence
+from jobinsight.insight.target import safe_label
 from jobinsight.config import PROJECT_ROOT, get_database_path, load_project_env
 from jobinsight.db import Database
 from jobinsight.llm import (
@@ -56,6 +62,7 @@ def _resolve_database_path(value: str | Path | None) -> Path:
 def create_app(
     database_path: str | Path | None = None,
     *,
+    planning_client_factory: Callable[[str], Any] | None = None,
     career_client_factory: Callable[[], Any] | None = None,
 ) -> FastAPI:
     database = Database(_resolve_database_path(database_path))
@@ -70,9 +77,13 @@ def create_app(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
         allow_credentials=False,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        expose_headers=["X-Search-Mode"],
         allow_headers=["*"],
     )
+
+    workspace = career.install(application, database, planning_client_factory)
+    insights.install(application, workspace, planning_client_factory)
 
     @application.get("/api/health", response_model=HealthResponse)
     def health() -> dict:
@@ -81,20 +92,62 @@ def create_app(
 
     @application.get("/api/jobs", response_model=JobListResponse)
     def jobs(
+        response: Response,
+        hybrid: bool = False,
+        city: str | None = Query(None, max_length=100),
+        education: str | None = Query(None, max_length=100),
+        assessable: bool = False,
+        entry: bool = False,
+        skill: str | None = Query(None, max_length=160),
+        sort: Literal["default", "salary", "skills"] = "default",
         search: str | None = Query(default=None, max_length=100),
         occupation: str | None = Query(default=None, max_length=100),
         limit: int = Query(default=50, ge=1, le=100),
         offset: int = Query(default=0, ge=0),
     ) -> dict:
-        return service.list_jobs(
-            search=search, occupation=occupation, limit=limit, offset=offset
+        ranked = None
+        mode = "keyword"
+        if hybrid and search and search.strip():
+            ranked = career.search.rank(workspace, search.strip(), occupation)
+            mode = "hybrid" if ranked is not None else "keyword-fallback"
+        response.headers["X-Search-Mode"] = mode
+        pool = evidence.load_jobs(database)
+        ranked = evidence.search_catalog(
+            pool, search, city, education, assessable, skill, entry, sort, ranked
         )
+        result = service.list_jobs(occupation=occupation, limit=limit, offset=offset, ranked=ranked)
+        lookup = {(j["source"], j["id"]): j for j in pool}
+        for row in result["items"]:
+            if job := lookup.get((row["source"], row["job_id"])):
+                row.update(
+                    assessable=bool(job["skills"]),
+                    skill_count=len(job["skills"]),
+                    monthly_mid=evidence.monthly(job),
+                    education_label="标注冲突" if job["educationConflict"] else job["education"],
+                    experience_label="标注冲突"
+                    if job["experience"]["conflict"]
+                    else job["experience"]["label"],
+                    professional_skills=[s["name"] for s in job["skills"] if s["type"] == "professional"],
+                )
+        return result
 
     @application.get("/api/jobs/{job_id}", response_model=JobDetailResponse)
-    def job_detail(job_id: str) -> dict:
-        item = service.get_job(job_id)
+    def job_detail(job_id: str, source: str | None = None) -> dict:
+        item = service.get_job(job_id, source)
         if item is None:
             raise HTTPException(status_code=404, detail="Job not found in displayable data.")
+        requirements = evidence.load_jobs(database, job_id, item["source"])
+        item["assessable"] = bool(requirements and requirements[0]["skills"])
+        if requirements:
+            record = requirements[0]
+            item.update(
+                experience_check=record["experience"],
+                education_conflict=record["educationConflict"],
+                education_normalized=record["education"],
+                skill_evidence=record["skills"],
+            )
+            if item.get("job_description"):
+                item["job_description"] = evidence.redact(item["job_description"])
         return item
 
     @application.get("/api/analytics/overview", response_model=AnalyticsResponse)
@@ -134,7 +187,9 @@ def create_app(
         return service.occupations()
 
     @application.post("/api/career/advice", response_model=CareerAdviceResponse)
-    def career_advice(request: CareerAdviceRequest) -> dict:
+    def career_advice(
+        request: CareerAdviceRequest, key: str | None = Header(None, alias="X-DeepSeek-API-Key")
+    ) -> dict:
         try:
             analysis = career_service.analyze(request.occupation, request.user_skills)
         except OccupationNotFoundError as exc:
@@ -145,6 +200,12 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
         data = analysis.as_dict()
+        data["local_practice"] = suggested_practice(analysis)
+        focus = list((data["unmatched_required_skills"] or data["matched_skills"])[:30])
+        for step in data["local_practice"]:
+            if step["skill"] not in focus:
+                focus.append(step["skill"])
+        data["learning_resources"] = {skill: resources(skill) for skill in focus}
         data.update(
             {
                 "ai_advice_status": "not_requested",
@@ -166,11 +227,23 @@ def create_app(
             return {"success": True, "data": data}
 
         try:
-            client = (
-                career_client_factory()
-                if career_client_factory is not None
-                else DeepSeekClient()
-            )
+            for label in request.user_skills:
+                safe_label(label)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="请先从技能中移除联系方式、网址或密钥。") from None
+        if key is not None and (not re.fullmatch(r"[!-~]{1,512}", key) or "=" in key):
+            raise HTTPException(status_code=400, detail="个人密钥格式不正确，请只填密钥值。")
+        try:
+            if key:
+                client = (
+                    planning_client_factory(key)
+                    if planning_client_factory
+                    else DeepSeekClient(
+                        api_key=key, base_url="https://api.deepseek.com", timeout_seconds=65, max_retries=0
+                    )
+                )
+            else:
+                client = career_client_factory() if career_client_factory else DeepSeekClient(max_retries=0)
             advice, model, usage = CareerAdvisor(client).generate(analysis)
         except MissingAPIKeyError:
             data.update(
@@ -183,20 +256,23 @@ def create_app(
             data.update(
                 {
                     "ai_advice_status": "failed",
-                    "ai_error": f"AI 建议生成失败：{exc}",
+                    "ai_error": (
+                        "模型请求未成功，请检查个人密钥和服务可用性。"
+                        if key
+                        else "AI 建议生成失败：" + evidence.redact(str(exc)).partition(":")[0][:96]
+                    ),
                 }
             )
         except Exception as exc:  # Keep deterministic gap analysis available.
             data.update(
                 {
                     "ai_advice_status": "failed",
-                    "ai_error": (
-                        "AI 建议生成失败，技能差距分析仍可使用。"
-                        f"（{exc.__class__.__name__}）"
-                    ),
+                    "ai_error": (f"AI 建议生成失败，技能差距分析仍可使用。（{exc.__class__.__name__}）"),
                 }
             )
         else:
+            for item in advice.learning_priorities:
+                data["learning_resources"][item.skill] = resources(item.skill)
             data.update(
                 {
                     "ai_advice_status": "success",

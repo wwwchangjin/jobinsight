@@ -40,32 +40,34 @@ class JobDataService:
             "dataset_type": dataset_type,
             "is_demo": dataset_type == "synthetic_demo",
             "sources": [str(row["name"]) for row in rows],
-            "database": str(self.database.path.resolve()),
+            "database": self.database.path.name,
         }
 
-    def _normalized_for_jobs(self, connection, job_ids: list[str]) -> dict[str, dict[str, list[Any]]]:
+    def _normalized_for_jobs(self, connection, job_ids: list[str]) -> dict[tuple[str, str], dict[str, list[Any]]]:
         if not job_ids:
             return {}
         placeholders = ",".join("?" for _ in job_ids)
         rows = connection.execute(
             f"""
-            SELECT job_id, normalized_skill, skill_type, skill_category,
+            SELECT source, job_id, normalized_skill, skill_type, skill_category,
                    quality_status, original_skill, normalization_reason
             FROM normalized_skills
-            WHERE source='boss_zhipin' AND prompt_version='stage_f2_real_v2'
+            WHERE ((source='boss_zhipin' AND prompt_version='stage_f2_real_v2')
+                OR (source='studio_synthetic' AND prompt_version='studio_rules_v1'))
               AND normalization_version=? AND job_id IN ({placeholders})
             ORDER BY job_id, quality_status, normalized_skill
             """,
             (NORMALIZATION_VERSION, *job_ids),
         ).fetchall()
-        result: dict[str, dict[str, list[Any]]] = {}
-        seen: dict[str, set[tuple[str, str]]] = defaultdict(set)
+        result: dict[tuple[str, str], dict[str, list[Any]]] = {}
+        seen: dict[tuple[str, str], set[tuple[str, str]]] = defaultdict(set)
         for row in rows:
-            bucket = result.setdefault(str(row["job_id"]), {"professional": [], "soft": [], "review": []})
+            identity = (row["source"], row["job_id"])
+            bucket = result.setdefault(identity, {"professional": [], "soft": [], "review": []})
             key = (str(row["skill_type"]), str(row["normalized_skill"]).casefold())
-            if row["quality_status"] == "accepted" and key not in seen[str(row["job_id"])]:
+            if row["quality_status"] == "accepted" and key not in seen[identity]:
                 bucket[str(row["skill_type"])].append(str(row["normalized_skill"]))
-                seen[str(row["job_id"])].add(key)
+                seen[identity].add(key)
             elif row["quality_status"] == "needs_review":
                 bucket["review"].append({
                     "original_skill": str(row["original_skill"]),
@@ -92,23 +94,30 @@ class JobDataService:
         occupation: str | None = None,
         limit: int = 50,
         offset: int = 0,
+        ranked: list[int] | None = None,
     ) -> dict[str, Any]:
         filters = ["ds.display_allowed=1"]
         parameters: list[Any] = []
-        if search:
+        rank_join, order = "", "j.id"
+        if ranked is not None:
+            rank_join = "JOIN json_each(?) ranks ON ranks.value=j.id"
+            parameters.append(json.dumps(ranked))
+            order = "ranks.key"
+        elif search:
             filters.append(
                 "(j.job_title LIKE ? OR j.company_name LIKE ? OR j.occupation_category LIKE ?)"
             )
             token = f"%{search.strip()}%"
             parameters.extend((token, token, token))
         if occupation:
-            filters.append("j.occupation_category = ?")
+            filters.append("COALESCE(NULLIF(TRIM(COALESCE(j.occupation_category,j.industry)),''),'未标注') = ?")
             parameters.append(occupation)
         where = " AND ".join(filters)
         base = f"""
             FROM jobs AS j
             JOIN data_sources AS ds ON ds.name=j.source
             {LATEST_EXTRACTION_JOIN}
+            {rank_join}
             WHERE {where}
         """
         with self.database.connect() as connection:
@@ -121,7 +130,7 @@ class JobDataService:
                        e.experience_years_min, e.professional_skills_json,
                        e.status AS extraction_status, ds.dataset_type
                 {base}
-                ORDER BY j.id LIMIT ? OFFSET ?
+                ORDER BY {order} LIMIT ? OFFSET ?
                 """,
                 (*parameters, limit, offset),
             ).fetchall()
@@ -132,13 +141,12 @@ class JobDataService:
         for row in rows:
             item = dict(row)
             raw_skills = self._loads(item.pop("professional_skills_json"))
-            item["professional_skills"] = normalized.get(str(row["job_id"]), {}).get(
-                "professional", raw_skills
-            )
+            skills = normalized.get((row["source"], row["job_id"]), {})
+            item["professional_skills"] = skills.get("professional", raw_skills)
             items.append(item)
         return {**self.dataset_metadata(), "total": total, "items": items}
 
-    def get_job(self, job_id: str) -> dict[str, Any] | None:
+    def get_job(self, job_id: str, source: str | None = None) -> dict[str, Any] | None:
         with self.database.connect() as connection:
             row = connection.execute(
                 f"""
@@ -159,19 +167,18 @@ class JobDataService:
                 LEFT JOIN cleaned_job_descriptions AS cj ON cj.id = (
                     SELECT cj2.id FROM cleaned_job_descriptions AS cj2
                     WHERE cj2.source=j.source AND cj2.job_id=j.job_id
-                      AND cj2.cleaning_status='clean'
                     ORDER BY cj2.updated_at DESC, cj2.id DESC LIMIT 1
-                )
+                ) AND cj.cleaning_status='clean'
                 LEFT JOIN normalized_education AS ne ON ne.id = (
                     SELECT ne2.id FROM normalized_education AS ne2
                     WHERE ne2.source=j.source AND ne2.job_id=j.job_id
                       AND ne2.normalization_version=?
                     ORDER BY ne2.updated_at DESC, ne2.id DESC LIMIT 1
                 )
-                WHERE ds.display_allowed=1 AND j.job_id=?
+                WHERE ds.display_allowed=1 AND j.job_id=? AND (? IS NULL OR j.source=?)
                 ORDER BY j.id LIMIT 1
                 """,
-                (EDUCATION_NORMALIZATION_VERSION, job_id),
+                (EDUCATION_NORMALIZATION_VERSION, job_id, source, source),
             ).fetchone()
             normalized = self._normalized_for_jobs(
                 connection, [str(row["job_id"])] if row is not None else []
@@ -187,18 +194,18 @@ class JobDataService:
         item["job_description"] = (
             cleaned_jd
             if cleaned_jd
-            else (original_jd if item["dataset_type"] == "synthetic_demo" else None)
+            else (original_jd if item["dataset_type"] == "synthetic_demo" and item['source'] != 'studio_synthetic' else None)
         )
         raw_professional = self._loads(item.pop("professional_skills_json"))
         raw_soft = self._loads(item.pop("soft_skills_json"))
-        skills = normalized.get(str(row["job_id"]), {})
+        skills = normalized.get((row["source"], row["job_id"]), {})
         normalized_professional = skills.get("professional", [])
         normalized_soft = skills.get("soft", [])
         item["original_professional_skills"] = raw_professional
         item["original_soft_skills"] = raw_soft
         item["normalized_professional_skills"] = normalized_professional
         item["normalized_soft_skills"] = normalized_soft
-        has_f3_rows = str(row["job_id"]) in normalized
+        has_f3_rows = bool(skills)
         item["professional_skills"] = (
             normalized_professional if has_f3_rows else raw_professional
         )
@@ -217,11 +224,11 @@ class JobDataService:
         with self.database.connect() as connection:
             row = connection.execute(
                 """
-                SELECT COUNT(DISTINCT j.job_id) AS total_jobs,
-                       COUNT(DISTINCT CASE WHEN j.detail_status='full_jd' THEN j.job_id END) AS full_jd,
+                SELECT COUNT(DISTINCT j.id) AS total_jobs,
+                       COUNT(DISTINCT CASE WHEN j.detail_status='full_jd' THEN j.id END) AS full_jd,
                        SUM(CASE WHEN j.detail_status='list_only' THEN 1 ELSE 0 END) AS list_only,
                        COUNT(DISTINCT j.occupation_category) AS occupation_count,
-                       ROUND(AVG((j.salary_min + j.salary_max) / 2.0), 0) AS average_salary
+                       ROUND(AVG(CASE WHEN j.salary_period='month' THEN (j.salary_min + j.salary_max) / 2.0 END), 0) AS average_salary
                 FROM jobs AS j JOIN data_sources AS ds ON ds.name=j.source
                 WHERE ds.display_allowed=1
                 """
@@ -251,12 +258,12 @@ class JobDataService:
             rows = connection.execute(
                 """
                 SELECT MIN(ns.normalized_skill) AS label, ns.skill_category, ns.skill_type,
-                       COUNT(DISTINCT ns.job_id) AS count
+                       COUNT(DISTINCT j.id) AS count
                 FROM normalized_skills AS ns
                 JOIN jobs AS j ON j.source=ns.source AND j.job_id=ns.job_id
                 JOIN data_sources AS ds ON ds.name=ns.source
                 WHERE ds.display_allowed=1 AND ns.normalization_version=?
-                  AND ns.prompt_version='stage_f2_real_v2'
+                  AND ns.prompt_version IN ('stage_f2_real_v2','studio_rules_v1')
                   AND ns.quality_status='accepted'
                   AND (? IS NULL OR j.occupation_category=?)
                   AND (? IS NULL OR ns.skill_type=?)
@@ -267,10 +274,10 @@ class JobDataService:
             ).fetchall()
             sample_size = int(connection.execute(
                 """
-                SELECT COUNT(DISTINCT e.job_id) FROM job_extractions AS e
+                SELECT COUNT(DISTINCT j.id) FROM job_extractions AS e
                 JOIN jobs AS j ON j.source=e.source AND j.job_id=e.job_id
                 JOIN data_sources AS ds ON ds.name=e.source
-                WHERE ds.display_allowed=1 AND e.prompt_version='stage_f2_real_v2'
+                WHERE ds.display_allowed=1 AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','stage_c_demo_v1')
                   AND e.status='success' AND (? IS NULL OR j.occupation_category=?)
                 """, (occupation, occupation),
             ).fetchone()[0])
@@ -283,7 +290,7 @@ class JobDataService:
                     FROM jobs AS j
                     JOIN data_sources AS ds ON ds.name=j.source
                     {LATEST_EXTRACTION_JOIN}
-                    WHERE ds.display_allowed=1 AND e.status='success'
+                    WHERE ds.display_allowed=1 AND e.status='success' AND ds.dataset_type='synthetic_demo'
                       AND (? IS NULL OR j.occupation_category=?)
                     """,
                     (occupation, occupation),
@@ -348,7 +355,7 @@ class JobDataService:
                 FROM job_extractions AS e
                 JOIN jobs AS j ON j.source=e.source AND j.job_id=e.job_id
                 JOIN data_sources AS ds ON ds.name=e.source
-                WHERE ds.display_allowed=1 AND e.prompt_version='stage_f2_real_v2'
+                WHERE ds.display_allowed=1 AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','stage_c_demo_v1')
                   AND e.status='success' AND (? IS NULL OR j.occupation_category=?)
                 """,
                 (occupation, occupation),
@@ -378,7 +385,7 @@ class JobDataService:
                            THEN j.source || ':' || j.job_id END) AS normalized_jobs
                 FROM jobs AS j JOIN data_sources AS ds ON ds.name=j.source
                 LEFT JOIN job_extractions AS e ON e.source=j.source AND e.job_id=j.job_id
-                  AND e.prompt_version='stage_f2_real_v2' AND e.status='success'
+                  AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','stage_c_demo_v1') AND e.status='success'
                 WHERE ds.display_allowed=1
                 """
             ).fetchone()

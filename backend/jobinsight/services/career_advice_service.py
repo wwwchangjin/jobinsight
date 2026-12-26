@@ -1,31 +1,18 @@
 from __future__ import annotations
 
 import json
-import re
 import unicodedata
 from collections import Counter
 from dataclasses import asdict, dataclass
 from typing import Any, Iterable
 
 from jobinsight.db import Database
+from jobinsight.skill_keys import canonical, folded
+from .data_service import LATEST_EXTRACTION_JOIN
 
 
 SMALL_SAMPLE_WARNING = "当前样本量较少，分析结果仅用于功能演示。"
 SMALL_SAMPLE_THRESHOLD = 10
-
-# Deliberately small and explicit. These aliases express spelling equivalence,
-# not inferred semantic similarity.
-SKILL_ALIASES = {
-    "js": "javascript",
-    "javascript": "javascript",
-    "ts": "typescript",
-    "typescript": "typescript",
-    "node.js": "nodejs",
-    "nodejs": "nodejs",
-    "vue.js": "vuejs",
-    "vuejs": "vuejs",
-}
-
 
 class OccupationNotFoundError(LookupError):
     """The occupation has no jobs in sources permitted for display."""
@@ -36,9 +23,7 @@ class NoValidExtractionError(LookupError):
 
 
 def normalize_skill(value: str) -> str:
-    normalized = unicodedata.normalize("NFKC", value).strip()
-    normalized = re.sub(r"\s+", " ", normalized).casefold()
-    return SKILL_ALIASES.get(normalized, normalized)
+    return canonical(value)
 
 
 def clean_user_skills(values: Iterable[str]) -> list[str]:
@@ -156,15 +141,22 @@ class CareerAdviceService:
                 (selected_occupation,),
             ).fetchall()
             normalized_rows = connection.execute(
-                """
-                SELECT ns.job_id, ns.normalized_skill, ns.skill_type,
-                       ns.skill_category, ns.quality_status
+                f"""
+                SELECT ns.source, ns.job_id, ns.normalized_skill, ns.skill_type,
+                       ns.skill_category, ns.quality_status, ns.original_skill, c.cleaned_jd,
+                       e.professional_skills_json, e.soft_skills_json
                 FROM normalized_skills AS ns
-                JOIN jobs AS j ON j.source=ns.source AND j.job_id=ns.job_id
+                JOIN jobs AS j ON j.source=ns.source AND j.job_id=ns.job_id AND ns.job_db_id=j.id
                 JOIN data_sources AS ds ON ds.name=ns.source
-                WHERE ds.display_allowed=1 AND j.occupation_category=?
+                {LATEST_EXTRACTION_JOIN}
+                JOIN cleaned_job_descriptions AS c ON c.id=(
+                    SELECT id FROM cleaned_job_descriptions WHERE source=j.source AND job_id=j.job_id
+                    ORDER BY updated_at DESC, id DESC LIMIT 1
+                ) AND c.cleaning_status='clean'
+                WHERE ds.display_allowed=1 AND j.occupation_category=? AND j.detail_status='full_jd'
+                  AND ns.extraction_id=e.id AND ns.prompt_version=e.prompt_version AND e.job_db_id=j.id
                   AND ns.normalization_version='stage_f3_rules_v1'
-                  AND ns.prompt_version='stage_f2_real_v2'
+                  AND ns.prompt_version IN ('stage_f2_real_v2','studio_rules_v1')
                   AND (
                     ns.quality_status='accepted'
                     OR (ns.quality_status='needs_review' AND ns.skill_category='其他待分类')
@@ -189,9 +181,15 @@ class CareerAdviceService:
         education: set[str] = set()
         experience: set[int] = set()
         certificates: dict[str, str] = {}
-        normalized_by_job: dict[str, list[tuple[str, str, bool]]] = {}
+        normalized_by_job: dict[tuple[str,str], list[tuple[str, str, bool]]] = {}
         for normalized_row in normalized_rows:
-            normalized_by_job.setdefault(str(normalized_row["job_id"]), []).append(
+            original = normalized_row["original_skill"]
+            if normalized_row["quality_status"] == "accepted" and (
+                    not original or folded(original) not in folded(normalized_row["cleaned_jd"] or "")
+                    or original not in (_loads_list(normalized_row["professional_skills_json"])
+                                        + _loads_list(normalized_row["soft_skills_json"]))):
+                continue
+            normalized_by_job.setdefault((normalized_row["source"], normalized_row["job_id"]), []).append(
                 (
                     str(normalized_row["normalized_skill"]),
                     classify_career_skill(
@@ -208,10 +206,10 @@ class CareerAdviceService:
 
         for row in rows:
             per_job: dict[str, tuple[str, str, bool]] = {}
-            normalized_job_skills = normalized_by_job.get(str(row["job_id"]))
+            normalized_job_skills = normalized_by_job.get((row["source"], row["job_id"]))
             use_f3_boundary = (
-                str(row["source"]) == "boss_zhipin"
-                and str(row["prompt_version"]) == "stage_f2_real_v2"
+                row["source"] in {"boss_zhipin", "studio_synthetic"}
+                or row["prompt_version"] in {"stage_f2_real_v2", "studio_rules_v1"}
             )
             sources = (
                 (normalized_job_skills or [])
@@ -226,9 +224,9 @@ class CareerAdviceService:
                 ]
             )
             for skill, category, advice_eligible in sources:
-                    key = normalize_skill(skill)
-                    if key and key not in per_job:
-                        per_job[key] = (skill, category, advice_eligible)
+                key = normalize_skill(skill)
+                if key and (key not in per_job or (advice_eligible and not per_job[key][2])):
+                    per_job[key] = (skill, category, advice_eligible)
             for key, (name, category, advice_eligible) in per_job.items():
                 skill_counts[key] += 1
                 if key not in skill_names or advice_eligible:

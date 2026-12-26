@@ -34,7 +34,8 @@ PROJECT_ROOT = _discover_project_root()
 
 def load_project_env(env_path: str | Path | None = None, *, override: bool = False) -> Path:
     path = Path(env_path) if env_path is not None else PROJECT_ROOT / ".env"
-    load_dotenv(dotenv_path=path, override=override)
+    if os.getenv("JOBINSIGHT_DEMO_MODE") != "1":
+        load_dotenv(dotenv_path=path, override=override)
     return path
 
 

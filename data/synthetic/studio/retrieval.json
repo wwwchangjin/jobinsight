@@ -1,0 +1,66 @@
+[
+  {
+    "query": "FastAPI 订单接口",
+    "expected": "S01-01"
+  },
+  {
+    "query": "Spring Boot 缓存服务",
+    "expected": "S01-02"
+  },
+  {
+    "query": "总账核算 金蝶软件",
+    "expected": "S02-01"
+  },
+  {
+    "query": "预算与财务分析 Excel",
+    "expected": "S02-02"
+  },
+  {
+    "query": "用户分群 SQL",
+    "expected": "S03-01"
+  },
+  {
+    "query": "社媒文案 小红书内容策划",
+    "expected": "S03-06"
+  },
+  {
+    "query": "社保和薪酬核算",
+    "expected": "S04-01"
+  },
+  {
+    "query": "人才寻访、面试评估",
+    "expected": "S04-02"
+  },
+  {
+    "query": "机械制图 AutoCAD",
+    "expected": "S05-01"
+  },
+  {
+    "query": "过程质量分析 SPC FMEA",
+    "expected": "S05-02"
+  },
+  {
+    "query": "初中数学课程设计",
+    "expected": "S06-01"
+  },
+  {
+    "query": "Python 编程教学",
+    "expected": "S06-02"
+  },
+  {
+    "query": "库存和仓储系统",
+    "expected": "S07-01"
+  },
+  {
+    "query": "供应链需求预测 Python",
+    "expected": "S07-02"
+  },
+  {
+    "query": "Figma 交互原型设计",
+    "expected": "S08-01"
+  },
+  {
+    "query": "平面版式 Photoshop",
+    "expected": "S08-02"
+  }
+]
