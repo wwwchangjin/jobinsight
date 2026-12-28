@@ -69,6 +69,13 @@ class EducationPersistenceAndAPITests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.database_path = Path(self.temporary.name) / "education.db"
         shutil.copy2(REAL_DB, self.database_path)
+        with closing(sqlite3.connect(self.database_path)) as db:
+            self.boss_count = db.execute("SELECT COUNT(*) FROM jobs WHERE source='boss_zhipin'").fetchone()[0]
+            self.job_count = db.execute(
+                "SELECT COUNT(*) FROM jobs j JOIN data_sources ds ON ds.name=j.source WHERE ds.display_allowed=1"
+            ).fetchone()[0]
+        self.assertGreaterEqual(self.boss_count, 238)
+        self.assertGreaterEqual(self.job_count, 238)
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
@@ -84,10 +91,16 @@ class EducationPersistenceAndAPITests(unittest.TestCase):
         first = run_education_normalization(self.database_path)
         second = run_education_normalization(self.database_path)
         self.assertEqual(first["normalized_distribution"], second["normalized_distribution"])
-        self.assertEqual(sum(second["normalized_distribution"].values()), 238)
+        self.assertEqual(sum(second["normalized_distribution"].values()), self.boss_count)
         self.assertTrue(all(second["data_protection"].values()))
         with closing(sqlite3.connect(self.database_path)) as connection:
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM normalized_education").fetchone()[0], 238)
+            self.assertEqual(connection.execute(
+                "SELECT COUNT(*) FROM normalized_education WHERE source='boss_zhipin'"
+            ).fetchone()[0], self.boss_count)
+            self.assertEqual(connection.execute(
+                "SELECT COUNT(*) FROM normalized_education n JOIN data_sources ds ON ds.name=n.source "
+                "WHERE ds.display_allowed=1"
+            ).fetchone()[0], self.job_count)
             self.assertEqual(before, connection.execute("SELECT job_id,education FROM jobs ORDER BY id").fetchall())
             self.assertEqual(extraction_before, connection.execute("SELECT id,education FROM job_extractions ORDER BY id").fetchall())
 
@@ -96,8 +109,8 @@ class EducationPersistenceAndAPITests(unittest.TestCase):
         with TestClient(create_app(self.database_path)) as client:
             payload = client.get("/api/analytics/education").json()
             self.assertEqual([item["label"] for item in payload["data"]], list(EDUCATION_CATEGORIES))
-            self.assertEqual(sum(item["count"] for item in payload["data"]), 238)
-            self.assertEqual(payload["sample_size"], 238)
+            self.assertEqual(sum(item["count"] for item in payload["data"]), self.job_count)
+            self.assertEqual(payload["sample_size"], self.job_count)
             with Database(self.database_path).connect() as connection:
                 row = connection.execute(
                     "SELECT job_id FROM normalized_education "
@@ -121,8 +134,20 @@ class SkillDemandOptimizationTests(unittest.TestCase):
         pairs = [(item.job_count, item.skill.casefold()) for item in analysis.skill_statistics]
         self.assertEqual(pairs, sorted(pairs, key=lambda item: (-item[0], item[1])))
         statistics = {item.skill: item for item in analysis.skill_statistics}
-        self.assertEqual(statistics["Java"].job_count, 9)
-        self.assertEqual(statistics["MySQL"].job_count, 8)
+        with Database(REAL_DB).connect() as connection:
+            for skill, original_minimum in (("Java", 9), ("MySQL", 8)):
+                count = connection.execute(
+                    """SELECT COUNT(DISTINCT j.id)
+                    FROM jobs j JOIN normalized_skills n ON j.id=n.job_db_id
+                    JOIN job_extractions e ON e.id=n.extraction_id AND e.job_db_id=j.id
+                    WHERE j.occupation_category='软件开发' AND n.normalized_skill=? COLLATE NOCASE
+                      AND e.status='success' AND n.quality_status='accepted'
+                      AND n.normalization_version='stage_f3_rules_v1'
+                      AND n.prompt_version='stage_f2_real_v2'""",
+                    (skill,),
+                ).fetchone()[0]
+                self.assertGreaterEqual(count, original_minimum)
+                self.assertEqual(statistics[skill].job_count, count)
         self.assertTrue(statistics["Java"].matched)
         self.assertTrue(statistics["Python"].matched)
         self.assertNotIn("Java", analysis.unmatched_required_skills)

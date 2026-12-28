@@ -97,9 +97,11 @@ def create_app(
         city: str | None = Query(None, max_length=100),
         education: str | None = Query(None, max_length=100),
         assessable: bool = False,
+        full_only: bool = False,
+        origin: Literal["beijing", "boss"] | None = None,
         entry: bool = False,
         skill: str | None = Query(None, max_length=160),
-        sort: Literal["default", "salary", "skills"] = "default",
+        sort: Literal["default", "salary", "skills", "recent"] = "default",
         search: str | None = Query(default=None, max_length=100),
         occupation: str | None = Query(default=None, max_length=100),
         limit: int = Query(default=50, ge=1, le=100),
@@ -112,8 +114,11 @@ def create_app(
             mode = "hybrid" if ranked is not None else "keyword-fallback"
         response.headers["X-Search-Mode"] = mode
         pool = evidence.load_jobs(database)
+        if origin:
+            source_name = "boss_zhipin" if origin == "boss" else "beijing_open_20251201"
+            pool = [job for job in pool if job["source"] == source_name]
         ranked = evidence.search_catalog(
-            pool, search, city, education, assessable, skill, entry, sort, ranked
+            pool, search, city, education, assessable, skill, entry, sort, ranked, full_only=full_only
         )
         result = service.list_jobs(occupation=occupation, limit=limit, offset=offset, ranked=ranked)
         lookup = {(j["source"], j["id"]): j for j in pool}

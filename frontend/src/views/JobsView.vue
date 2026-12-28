@@ -16,6 +16,8 @@ const occupation = ref('')
 const city = ref('')
 const education = ref('')
 const assessable = ref(false)
+const fullOnly = ref(false)
+const origin = ref('')
 const entry = ref(false)
 const sort = ref('default')
 const skill = ref('')
@@ -55,8 +57,10 @@ async function load() {
   skill.value = param('skill')
   hybrid.value = param('hybrid') === '1'
   assessable.value = param('assessable') === '1'
+  origin.value = ['boss', 'beijing'].includes(param('origin')) ? param('origin') : ''
+  fullOnly.value = param('full_only') === '1'
   entry.value = param('entry') === '1'
-  sort.value = ['salary', 'skills'].includes(param('sort')) ? param('sort') : 'default'
+  sort.value = ['salary', 'skills', 'recent'].includes(param('sort')) ? param('sort') : 'default'
   offset.value = Math.max(0, Math.min(1000000, parseInt(param('offset')) || 0))
   try {
     const result = await api.jobs(
@@ -68,6 +72,8 @@ async function load() {
         education: education.value || undefined,
         entry: entry.value,
         assessable: assessable.value,
+        full_only: fullOnly.value,
+        origin: origin.value || undefined,
         sort: sort.value,
         limit: pageSize,
         offset: offset.value,
@@ -119,6 +125,8 @@ function submitSearch() {
     skill: skill.value || undefined,
     entry: entry.value ? '1' : undefined,
     assessable: assessable.value ? '1' : undefined,
+    origin: origin.value || undefined,
+    full_only: fullOnly.value ? '1' : undefined,
     sort: sort.value !== 'default' ? sort.value : undefined,
     hybrid: hybrid.value ? '1' : undefined,
   }
@@ -207,6 +215,13 @@ function match(j: JobSummary) {
       </div>
       <div class="ji-row">
         <div class="filters-more">
+          <label>数据来源
+            <select class="ji-field source-select" v-model="origin" @change="submitSearch">
+              <option value="">全部来源</option>
+              <option value="boss">BOSS 直聘</option>
+              <option value="beijing">北京公开招聘 · 2025 历史</option>
+            </select>
+          </label>
           <button
             v-if="skill"
             class="ji-pill"
@@ -215,6 +230,7 @@ function match(j: JobSummary) {
           >
             {{ skill }} <Glyph name="close" :size="14" />
           </button>
+          <label><input type="checkbox" v-model="fullOnly" @change="submitSearch" />仅看完整描述</label>
           <label><input type="checkbox" v-model="assessable" @change="submitSearch" />仅可匹配</label>
           <label title="经验不限、在校或应届、1年以内，排除标注冲突"
             ><input type="checkbox" v-model="entry" @change="submitSearch" />应届友好</label
@@ -237,6 +253,7 @@ function match(j: JobSummary) {
       </div>
       <select class="ji-field" aria-label="排序方式" v-model="sort" @change="submitSearch">
         <option value="default">默认排序</option>
+        <option value="recent">最新入库优先</option>
         <option value="salary">月薪中点从高到低</option>
         <option value="skills">核验技能数从多到少</option>
       </select>
@@ -275,6 +292,8 @@ function match(j: JobSummary) {
         <div class="posting-body">
           <div class="ji-chips">
             <RouterLink class="title-link" :to="detail(j)">{{ j.job_title || '未命名岗位' }}</RouterLink>
+            <span v-if="j.source === 'beijing_open_20251201'" class="ji-pill warm">北京公开招聘 · 2025 历史</span>
+            <span v-else-if="j.source === 'boss_zhipin'" class="ji-pill neutral">BOSS 直聘</span>
             <span class="ji-pill neutral">{{ j.occupation_category || '未分类' }}</span>
             <span class="ji-pill" v-if="j.assessable">{{ j.skill_count }} 项技能可匹配</span>
           </div>
@@ -390,6 +409,11 @@ function match(j: JobSummary) {
   cursor: pointer;
   font-size: 13px;
   color: #506276;
+}
+.filters-more .source-select {
+  width: auto;
+  font-size: 13px;
+  min-height: 34px;
 }
 .filters-more input,
 .ji-page input[type='checkbox'] {

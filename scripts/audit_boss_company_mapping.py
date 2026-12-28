@@ -54,7 +54,7 @@ def _candidate_counts(records: list[dict[str, Any]]) -> dict[str, int]:
 
 def _database_counts(path: Path) -> dict[str, int]:
     connection = sqlite3.connect(
-        f"file:{path.resolve().as_posix()}?mode=ro", uri=True
+        f"{path.resolve().as_uri()}?mode=ro", uri=True
     )
     try:
         jobs = connection.execute(

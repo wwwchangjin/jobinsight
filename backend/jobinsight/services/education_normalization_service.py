@@ -95,7 +95,7 @@ def run_education_normalization(
     database_path: str | Path,
     *,
     source: str = "boss_zhipin",
-    expected_count: int | None = 238,
+    expected_count: int | None = None,
     machine_report_path: str | Path | None = None,
     markdown_report_path: str | Path | None = None,
 ) -> dict[str, Any]:

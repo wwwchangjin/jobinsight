@@ -262,12 +262,16 @@ def search_catalog(
     entry=False,
     sort="default",
     ranked=None,
+    *,
+    full_only=False,
 ):
     """Filter before pagination. Keep distinct source IDs even when a job ID is reused."""
     by_id = {job["row_id"]: job for job in jobs}
     query = folded(search or "")
 
     def matches(job):
+        if full_only and (job.get("detailStatus") != "full_jd" or not job.get("description")):
+            return False
         if city and (job["city"] or "未标注") != city:
             return False
         level = "标注冲突" if job["educationConflict"] else job["education"]
@@ -293,6 +297,8 @@ def search_catalog(
     selected = [j for j in ordered if matches(j)]
     if sort == "salary":
         selected.sort(key=lambda j: -(monthly(j) or 0))
+    elif sort == "recent":
+        selected.sort(key=lambda j: j["row_id"], reverse=True)
     elif sort == "skills":
         selected.sort(key=lambda j: -len(j["skills"]))
     return [j["row_id"] for j in selected]

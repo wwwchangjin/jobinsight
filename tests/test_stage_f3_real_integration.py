@@ -75,6 +75,7 @@ class StageF3PersistenceTests(unittest.TestCase):
             self.db_path,
             CLEANED,
             expected_count=74,
+            incremental=True,
             machine_report_path=self.machine,
             markdown_report_path=self.markdown,
         )
@@ -129,6 +130,19 @@ class RealDatabaseAPITests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.client = TestClient(create_app(REAL_DB))
+        with closing(sqlite3.connect(REAL_DB)) as db:
+            cls.extracted = db.execute(
+                "SELECT COUNT(DISTINCT job_id) FROM job_extractions WHERE source='boss_zhipin' "
+                "AND prompt_version='stage_f2_real_v2' AND status='success'"
+            ).fetchone()[0]
+            cls.totals = db.execute(
+                "SELECT COUNT(*), SUM(detail_status='full_jd'), SUM(detail_status='list_only'), "
+                "COUNT(DISTINCT occupation_category) FROM jobs j JOIN data_sources ds "
+                "ON ds.name=j.source WHERE ds.display_allowed=1"
+            ).fetchone()
+            cls.types = {row[0] for row in db.execute(
+                "SELECT DISTINCT dataset_type FROM data_sources WHERE display_allowed=1"
+            )}
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -154,23 +168,41 @@ class RealDatabaseAPITests(unittest.TestCase):
     def test_real_overview_health_and_skill_denominator(self) -> None:
         health = self.client.get("/api/health")
         self.assertEqual(health.status_code, 200)
-        self.assertEqual(health.json()["dataset_type"], "real_pending_authorization")
+        self.assertIn("real_pending_authorization", self.types)
+        self.assertEqual(health.json()["dataset_type"], "mixed" if len(self.types) > 1 else "real_pending_authorization")
         self.assertTrue(health.json()["database"].endswith("stage_e2_import_test.db"))
         overview = self.client.get("/api/analytics/overview").json()["data"]
         self.assertEqual(
             (overview["total_jobs"], overview["full_jd"], overview["list_only"], overview["occupation_count"]),
-            (238, 74, 164, 8),
+            self.totals,
         )
         skills = self.client.get("/api/analytics/skills", params={"limit": 100}).json()
-        self.assertEqual(skills["sample_size"], 74)
-        self.assertTrue(all(item["sample_size"] == 74 for item in skills["data"]))
+        self.assertGreaterEqual(self.extracted, 74)
+        self.assertLessEqual(self.extracted, self.totals[1])
+        self.assertEqual(skills["sample_size"], self.extracted)
+        self.assertTrue(all(item["sample_size"] == self.extracted for item in skills["data"]))
         coverage = self.client.get("/api/analytics/skill-coverage").json()["data"]
-        self.assertEqual((coverage["total_jobs"], coverage["full_jd"], coverage["normalized_jobs"]), (238, 74, 74))
+        self.assertEqual((coverage["total_jobs"], coverage["full_jd"], coverage["normalized_jobs"]), (self.totals[0], self.totals[1], self.extracted))
+
+    def test_source_filter_with_full_description(self) -> None:
+        with closing(sqlite3.connect(REAL_DB)) as db:
+            for origin, source in [("boss", "boss_zhipin"), ("beijing", "beijing_open_20251201")]:
+                count = db.execute(
+                    "SELECT COUNT(*) FROM jobs j JOIN data_sources d ON d.name=j.source "
+                    "WHERE j.source=? AND j.detail_status='full_jd' AND d.display_allowed=1", (source,)
+                ).fetchone()[0]
+                page = self.client.get("/api/jobs", params={"origin": origin, "full_only": 1, "sort": "recent"}).json()
+                self.assertEqual(page["total"], count)
+                self.assertEqual(len(page["items"]), min(count, 50))
+                for row in page["items"]:
+                    self.assertEqual((row["source"], row["detail_status"]), (source, "full_jd"))
+        self.assertEqual(self.client.get("/api/jobs?origin=unknown").status_code, 422)
 
     def test_job_pagination_filter_and_full_vs_list_only_detail(self) -> None:
         first = self.client.get("/api/jobs", params={"limit": 10, "offset": 0}).json()
         second = self.client.get("/api/jobs", params={"limit": 10, "offset": 10}).json()
-        self.assertEqual(first["total"], 238)
+        self.assertGreaterEqual(self.totals[0], 238)
+        self.assertEqual(first["total"], self.totals[0])
         self.assertEqual(len(first["items"]), 10)
         self.assertTrue({item["job_id"] for item in first["items"]}.isdisjoint(
             {item["job_id"] for item in second["items"]}
@@ -181,7 +213,9 @@ class RealDatabaseAPITests(unittest.TestCase):
         self.assertTrue(all(item["occupation_category"] == occupation for item in filtered["items"]))
         with closing(sqlite3.connect(REAL_DB)) as connection:
             full_id = connection.execute(
-                "SELECT job_id FROM jobs WHERE source='boss_zhipin' AND detail_status='full_jd' ORDER BY job_id LIMIT 1"
+                "SELECT j.job_id FROM jobs j JOIN normalized_skills n ON n.job_db_id=j.id "
+                "WHERE j.source='boss_zhipin' AND j.detail_status='full_jd' "
+                "AND n.normalization_version='stage_f3_rules_v1' ORDER BY j.job_id LIMIT 1"
             ).fetchone()[0]
             list_id = connection.execute(
                 "SELECT job_id FROM jobs WHERE source='boss_zhipin' AND detail_status='list_only' ORDER BY job_id LIMIT 1"

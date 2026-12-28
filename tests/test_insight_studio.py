@@ -58,6 +58,18 @@ class InsightTests(unittest.TestCase):
         cls.addClassCleanup(cls.c.close)
         cls.owner, cls.other = login(cls.c), login(cls.c)
 
+    def test_recent_full_descriptions_filter_before_pagination(self):
+        with Database(self.path).connect() as db:
+            expected = [row[0] for row in db.execute(
+                "SELECT j.job_id FROM jobs j JOIN cleaned_job_descriptions c ON c.job_id=j.job_id "
+                "AND c.source=j.source WHERE j.detail_status='full_jd' AND c.cleaning_status='clean' "
+                "AND length(trim(c.cleaned_jd))>0 ORDER BY j.id DESC"
+            )]
+        self.assertTrue(expected)
+        page = self.c.get("/api/jobs?sort=recent&full_only=true&limit=4&offset=3").json()
+        self.assertEqual(page["total"], len(expected))
+        self.assertEqual([row["job_id"] for row in page["items"]], expected[3:7])
+
     def setUp(self):
         self.model.calls.clear()
         self.model.reply = {}

@@ -76,6 +76,8 @@ export const api = {
       city?: string
       education?: string
       assessable?: boolean
+      full_only?: boolean
+      origin?: string
       skill?: string
       entry?: boolean
       sort?: string

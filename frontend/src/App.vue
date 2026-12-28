@@ -162,7 +162,14 @@ onUnmounted(() => {
           </template>
         </div>
       </div>
-      <main id="main"><RouterView /></main>
+      <main id="main">
+        <p v-if="health?.sources?.includes('beijing_open_20251201') && ['/', '/quality', '/jobs', '/ask'].includes(route.path) && !route.query.origin"
+          class="ji-hint">
+          样本含北京市公共数据开放平台 2025 年历史招聘记录，统计结果不代表当前在招情况。
+          <RouterLink class="ji-link" to="/jobs?origin=boss">只看 BOSS 直聘</RouterLink>
+        </p>
+        <RouterView />
+      </main>
       <footer class="ji-footer">
         <span>JobInsight · 招聘数据洞察</span
         ><span>{{ health?.is_demo ? '合成样本仅用于功能演示' : '查询结果仅反映已收录样本' }}</span>

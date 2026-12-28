@@ -93,8 +93,8 @@ def _markdown(report: dict[str, Any]) -> str:
         f"- 原始技能名称（去重）：{report['output']['unique_original_skill_names']}",
         f"- accepted 岗位-标准技能映射（去重）：{report['output']['accepted_distinct_job_skill_rows']}",
         f"- accepted 标准技能词表：{report['output']['accepted_normalized_vocabulary']}",
-        f"- 有技能映射的岗位：{report['output']['jobs_with_any_skill_rows']} / 74",
-        f"- 有 accepted 技能的岗位：{report['output']['jobs_with_accepted_skills']} / 74",
+        f"- 有技能映射的岗位：{report['output']['jobs_with_any_skill_rows']} / {report['input']['extractions']}",
+        f"- 有 accepted 技能的岗位：{report['output']['jobs_with_accepted_skills']} / {report['input']['extractions']}",
         f"- accepted：{report['output']['accepted']}",
         f"- needs_review：{report['output']['needs_review']}",
         f"- filtered：{report['output']['filtered']}",
@@ -102,7 +102,7 @@ def _markdown(report: dict[str, Any]) -> str:
         f"- 未在 cleaned_jd 中逐字落地：{report['output']['not_found_verbatim_in_cleaned_jd']}",
         f"- 岗位内归并/去重映射：{report['output']['deduplicated_mappings']}",
         "",
-        "统计按岗位去重；同一岗位同一标准技能只计一次。百分比仅描述当前 74 条完整 JD 样本。",
+        f"统计按岗位去重，同一岗位同一标准技能只计一次。百分比仅描述当前 {report['input']['extractions']} 条完整 JD 样本。",
         "",
         "## 职业 Top 10",
         "",
@@ -151,6 +151,7 @@ def run_skill_normalization(
     source: str = "boss_zhipin",
     prompt_version: str = "stage_f2_real_v2",
     expected_count: int = 74,
+    incremental: bool = False,
     machine_report_path: str | Path,
     markdown_report_path: str | Path,
 ) -> dict[str, Any]:
@@ -173,6 +174,8 @@ def run_skill_normalization(
             """,
             (source, prompt_version),
         ).fetchall()
+    if incremental:
+        rows = [row for row in rows if row["job_id"] in cleaned]
     if len(rows) != expected_count:
         raise SkillNormalizationInputError(
             f"Expected {expected_count} successful full_jd extractions, found {len(rows)}."
@@ -186,6 +189,7 @@ def run_skill_normalization(
     if (
         source == "boss_zhipin"
         and prompt_version == "stage_f2_real_v2"
+        and not incremental
         and expected_count == 74
         and dict(actual_occupation_counts) != EXPECTED_F3_OCCUPATION_COUNTS
     ):
@@ -241,10 +245,16 @@ def run_skill_normalization(
 
     now = utc_now()
     with database.connect() as connection:
-        connection.execute(
-            "DELETE FROM normalized_skills WHERE source=? AND prompt_version=? AND normalization_version=?",
-            (source, prompt_version, normalizer.version),
-        )
+        if incremental:
+            connection.executemany(
+                "DELETE FROM normalized_skills WHERE source=? AND prompt_version=? AND normalization_version=? AND job_id=?",
+                [(source, prompt_version, normalizer.version, identifier) for identifier in cleaned],
+            )
+        else:
+            connection.execute(
+                "DELETE FROM normalized_skills WHERE source=? AND prompt_version=? AND normalization_version=?",
+                (source, prompt_version, normalizer.version),
+            )
         for job_id, item in cleaned.items():
             connection.execute(
                 """

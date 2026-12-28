@@ -151,7 +151,7 @@ def _database_rows(
     prompt_version: str,
 ) -> tuple[dict[str, sqlite3.Row], dict[str, Any]]:
     connection = sqlite3.connect(
-        f"file:{database.resolve().as_posix()}?mode=ro", uri=True
+        f"{database.resolve().as_uri()}?mode=ro", uri=True
     )
     connection.row_factory = sqlite3.Row
     try:

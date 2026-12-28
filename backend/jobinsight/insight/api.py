@@ -1,5 +1,6 @@
 """Application endpoints for the evidence explorer and local experiments."""
 
+import os
 import threading
 from typing import Literal
 
@@ -8,7 +9,7 @@ from pydantic import Field
 from starlette.concurrency import run_in_threadpool
 
 from jobinsight.career.store import Payload, Problem
-from . import batch, evidence, learning, question, quality, resume, studio, target
+from . import agent, batch, evidence, learning, question, quality, resume, studio, target
 from .index import Knowledge
 from .evaluation import retrieval_check
 
@@ -134,6 +135,42 @@ def install(app, workspace, qa_factory=None):
     @router.post("/resume/match")
     def resume_match(data: resume.MatchRequest):
         return resume.match(evidence.load_jobs(catalog), data)
+
+    last_agent = agent.previous_public_run()
+
+    @router.get("/studio/agent")
+    def agent_info():
+        return dict(
+            configured=bool(os.getenv("DEEPSEEK_API_KEY", "").strip()),
+            batches=len(agent.discover()),
+            latest=(
+                {**last_agent, "audit": agent.snapshot_counts(last_agent, catalog)} if last_agent else None
+            ),
+            online=os.getenv("JOBINSIGHT_DEMO_MODE") != "1",
+        )
+
+    @router.post("/studio/agent")
+    def agent_run(data: agent.Task, request: Request, consent: str = Header("", alias="X-JobInsight-Run")):
+        nonlocal last_agent
+        # A web page on another origin must never spend the local model budget.
+        if (
+            consent != "agent"
+            or request.url.hostname not in ("127.0.0.1", "localhost", "testserver")
+            or not request.client
+            or request.client.host not in ("127.0.0.1", "::1", "testclient")
+            or request.headers.get("origin")
+            not in (None, str(request.base_url).rstrip("/"), "http://localhost:5173", "http://127.0.0.1:5173")
+        ):
+            raise Problem(403, "agent_local_only")
+        if not studio_lock.acquire(blocking=False):
+            raise Problem(429, "studio_busy")
+        try:
+            last_agent = agent.run(data, catalog)
+            return last_agent
+        except (OSError, ValueError):
+            raise Problem(503, "studio_unavailable") from None
+        finally:
+            studio_lock.release()
 
     @router.post("/studio/replay")
     def replay(data: Replay):

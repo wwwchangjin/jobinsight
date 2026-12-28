@@ -4,6 +4,10 @@ import { apiError } from '../api'
 import { research, type Replay, type Options, type Strategy, type Stage, type Scenario } from '../research'
 import Glyph from '../components/Glyph.vue'
 
+import CollectionAgent from '../components/CollectionAgent.vue'
+import { useRoute } from 'vue-router'
+const route = useRoute()
+const agentMode = computed(() => route.query.mode === 'agent')
 const options = reactive<Options>({ budget: 16, strategy: 'adaptive', scenario: 'normal', compare: true })
 const current = ref<Replay>()
 const busy = ref(false)
@@ -72,11 +76,18 @@ async function run() {
     <header class="ji-heading">
       <div>
         <h1>采集实验室</h1>
-        <p>在相同的请求预算下，比较不同采集策略能覆盖多少职业方向。</p>
+        <p>比较采集策略，或观察大模型如何根据每轮结果选择下一批任务。</p>
       </div>
       <RouterLink class="ji-btn" to="/quality">查看主库质量 <Glyph name="arrow" :size="15" /></RouterLink>
     </header>
-    <div class="lab-grid">
+    <div class="ji-tabs lab-tabs" style="margin-bottom: 20px">
+      <button :class="{ active: !agentMode }" @click="$router.replace('/lab')">规则策略对比</button>
+      <button :class="{ active: agentMode }" @click="$router.replace('/lab?mode=agent')">
+        LLM 采集 Agent
+      </button>
+    </div>
+    <CollectionAgent v-if="agentMode" />
+    <div v-else class="lab-grid">
       <aside class="ji-card">
         <div class="ji-row">
           <h2>实验设置</h2>
@@ -169,7 +180,8 @@ async function run() {
             <div class="lab-legend">
               <span><i></i>{{ names[current.strategy] }} · 覆盖 {{ current.covered }} / 8</span>
               <span v-if="current.comparison"
-                ><i></i>{{ names[current.comparison.strategy] }} · 覆盖 {{ current.comparison.covered }} / 8</span
+                ><i></i>{{ names[current.comparison.strategy] }} · 覆盖 {{ current.comparison.covered }} /
+                8</span
               >
             </div>
             <div v-for="row in bars" :key="row.label" class="lab-bar">
@@ -187,7 +199,9 @@ async function run() {
               {{ current.comparison.clean }} 份。两者覆盖方向数相差
               {{ Math.abs(current.covered - current.comparison.covered) }} 个。
             </p>
-            <p>每个方向最多有 7 份可获取的详情。用小预算比较早期覆盖，用 56 次预算观察全文过短时的隔离效果。</p>
+            <p>
+              每个方向最多有 7 份可获取的详情。用小预算比较早期覆盖，用 56 次预算观察全文过短时的隔离效果。
+            </p>
           </template>
           <template v-else-if="tab === 'pipeline'">
             <h3>跨源合并</h3>
@@ -226,7 +240,10 @@ async function run() {
               <div class="ji-chips">
                 <span
                   class="ji-pill neutral"
-                  v-for="skill in [...current.example.extracted.professional, ...current.example.extracted.soft]"
+                  v-for="skill in [
+                    ...current.example.extracted.professional,
+                    ...current.example.extracted.soft,
+                  ]"
                   :key="skill"
                   >{{ skill }}</span
                 >

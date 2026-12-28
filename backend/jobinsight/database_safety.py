@@ -29,7 +29,7 @@ class DatabasePreparationError(RuntimeError):
 
 def _read_only_connection(path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(
-        f"file:{path.resolve().as_posix()}?mode=ro", uri=True
+        f"{path.resolve().as_uri()}?mode=ro", uri=True
     )
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA query_only=ON")

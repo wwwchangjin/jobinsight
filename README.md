@@ -24,8 +24,44 @@ npm.cmd --prefix frontend run build
 2. 核对技能和条件，选择岗位或粘贴自己的招聘要求。专业技能按 2 分、通用能力按 1 分计算加权覆盖率，学历与经验单独对照。覆盖率只衡量材料中体现的技能。可勾选希望先学的项目，模拟补齐后的变化。
    在“核对信息”步骤选择“批量对比岗位表”，可下载 CSV 模板或导入 JSON 数组。每批最多 100 条、512 KB。至少提供“岗位名称”和“岗位要求”。批量识别会跳过未找到明确要求或重复的记录，选择具体岗位后可以调整技能和加分项。岗位表不会写入公共岗位库。
 3. “就业建议”支持本地练习、可选 AI 建议和可搜索的资料库。课程和文档取自 `config/learning_resources.json`。标记为“搜索”的链接会将关键词带到 B 站。课程可能需要登录或选课。
-4. “岗位问答”用本地 BM25 与 TF-IDF 检索，展示统计范围和引文。可按需启用模型提取原文。“采集实验室”只请求本机合成接口，在临时库中比较采集策略。“数据质量”展示数据来源、人工复核及可用的本地评测。
+4. “岗位问答”用本地 BM25 与 TF-IDF 检索，展示统计范围和引文。可按需启用模型提取原文。“采集实验室”的规则模式用本机合成接口比较策略，Agent 模式可由 DeepSeek 调度公开首页、本地导出或合成接口。“数据质量”展示数据来源、人工复核及可用的本地评测。
 5. 登录后可保存评估、创建计划并跟踪进度。自定义岗位仅支持本地计划。清除本次简历不会删除已保存的记录，可在“技能评估”或“学习计划”中查看关联记录后单独删除。
+
+### 用模型调度采集
+
+在常规模式下前往 `/lab?mode=agent`。服务端读取本机 `DEEPSEEK_API_KEY`。每次启动前需选择目标、预算并勾选费用确认。每轮仅发送任务类型、可选工具及匿名编号、覆盖统计和前轮结果。每轮调用一次，最多四轮，失败时不自动重试模型。模型只能在可用动作中选择，无法指定 URL、文件路径或数据库写入操作。
+
+- **BOSS 公开首页** 先核对 robots，读取公开首页并选择最多三个无查询参数的公开详情链接。重定向、限流、验证或不符合预期的响应会停止任务。首页未标出的薪资留空，分类来自本地标题规则。列表数据和运行记录存放在本机 `data/raw/boss_public/<批次编号>/`，不会自动进入主库或随源码提交。
+- **BOSS 本地导出** 用旧版采集器的 Manifest 和 JSON 逐批预检，模型根据已有详情数与新的观测调整下一批。结果仅在临时库中核对，不重复写入历史批次。
+- **合成岗位** 使用本机分页和详情接口，可模拟 503、429，适合复现实验。离线演示模式禁用公开首页和真实批次，也不会加载项目密钥。无密钥时仍可使用规则策略对比。
+
+公开批次可通过下列命令进行预检。将批次编号替换为页面显示的 32 位编号，数据库路径替换为当前服务使用的真实库。确认预检结果后才执行第二行。导入复用原有 BOSS JSON 适配器，检查编号、链接与内容去重键，先在临时库演练，自动备份目标库并更新学历统计。数据来源的许可状态不会因此改变，原始数据仅留在本机。
+
+```powershell
+.\.venv\Scripts\python.exe scripts\import_boss_public.py <批次编号> --database data\stage_e2_import_test.db
+.\.venv\Scripts\python.exe scripts\import_boss_public.py <批次编号> --database data\stage_e2_import_test.db --apply
+```
+
+### 补采已有 BOSS 岗位详情
+
+在原采集器的专用 Chrome 中手动登录 BOSS，保持本机 9222 端口的专用窗口打开。以下命令从当前库挑选缺少正文的岗位，按职业轮换。请为每一批使用独立目录，续跑时跳过创建队列的第一条 Python 命令。
+
+```powershell
+$batch = 'data/raw/boss_login/local-01'
+$db = 'data/stage_e2_import_test.db'
+.\.venv\Scripts\python.exe scripts\collect_boss_details.py $batch --database $db --prepare-only
+.\.venv\Scripts\python.exe scripts\collect_boss_details.py $batch --database $db --limit 12
+.\.venv\Scripts\python.exe scripts\import_boss_details.py $batch --database $db
+.\.venv\Scripts\python.exe scripts\import_boss_details.py $batch --database $db --apply
+```
+
+采集器检查 robots 和详情直达链接，遇登录失效、验证、限流或异常跳转会停止。预检核对岗位编号和 URL，正式导入前备份数据库，只补充空白正文及缺失薪资。原有完整记录保持不变。
+
+技能抽取单独执行。默认仅处理已成功抽取的本批结果。明确同意向 DeepSeek 发送本批清洗脱敏后的岗位正文、承担调用费用后，才在命令末尾增加 `--paid-batch-limit N`。N 为当前目录累计的模型调用上限，范围 0 至 50。脚本关闭自动重试，使用本地标记避免重复计费。
+
+```powershell
+.\.venv\Scripts\python.exe scripts\extract_boss_details.py $batch --database $db
+```
 
 ### 开发验证
 

@@ -17,7 +17,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run deterministic education normalization.")
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--source", default="boss_zhipin")
-    parser.add_argument("--expected-count", type=int, default=238)
+    parser.add_argument("--expected-count", type=int, default=None)
     parser.add_argument(
         "--machine-report",
         type=Path,

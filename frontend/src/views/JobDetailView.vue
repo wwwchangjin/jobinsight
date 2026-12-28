@@ -77,6 +77,7 @@ watch(
       <div class="ji-card ji-row job-header">
         <div>
           <span class="ji-pill">{{ job.occupation_category || '未分类' }}</span>
+          <span v-if="job.source === 'beijing_open_20251201'" class="ji-pill warm">2025 年历史样本 · 不代表当前在招</span>
           <h1>{{ job.job_title || '未命名岗位' }}</h1>
           <p>{{ job.company_name }} · {{ job.city }} · {{ job.industry || '行业未标注' }}</p>
         </div>
@@ -121,7 +122,12 @@ watch(
           </article>
           <article class="ji-card">
             <h2>数据来源</h2>
-            <p>
+            <p v-if="job.source === 'beijing_open_20251201'">
+              <a class="ji-link" href="https://data.beijing.gov.cn/zyml/ajg/srlsbj/466e22a6b0314b4298864dcfb1a50803.htm"
+                target="_blank" rel="noopener noreferrer">北京市公共数据开放平台 · 单位招聘岗位信息</a>
+              <br />2025-12-01 快照，正文取自公开的“岗位要求”字段。
+            </p>
+            <p v-else>
               {{ job.source }} ·
               {{ job.dataset_type === 'synthetic_demo' ? '自制合成数据，用于演示' : '已收录的本地样本' }}
             </p>

@@ -170,7 +170,7 @@ class BossZhipinJSONCollector(Collector):
         metadata = raw_record.get("metadata") or {}
         tags = _split_tags(detail.get("tags_list") or listed.get("tags"))
         education = next(
-            (tag for tag in tags if tag in {"学历不限", "大专", "本科", "硕士", "博士"}),
+            (tag for tag in tags if tag in {"学历不限", "初中及以下", "高中", "中专/中技", "大专", "本科", "硕士", "博士"}),
             None,
         )
         experience = next(
