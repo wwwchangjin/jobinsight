@@ -201,6 +201,10 @@ class StageE2BatchTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
+    @unittest.skipUnless(
+        (ROOT / "data" / "raw" / "boss" / "202611").is_dir(),
+        "需要本地 BOSS 批次数据",
+    )
     def test_all_sixteen_manifests_load_and_existing_real_json_validates(self) -> None:
         manifests = discover_batch_manifests("202611")
         self.assertEqual(len(manifests), 16)

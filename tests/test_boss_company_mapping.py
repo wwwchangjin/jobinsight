@@ -164,6 +164,10 @@ class BossCompanyMappingTests(unittest.TestCase):
             report["sensitive"]["context_key_counts"]["boss_title"], 1
         )
 
+    @unittest.skipUnless(
+        (ROOT / "data" / "raw" / "boss" / "202611" / "shanghai_python" / "jobs.json").is_file(),
+        "需要本地 BOSS 批次数据",
+    )
     def test_existing_platform_json_recovers_all_fifteen_companies(self) -> None:
         directory = (
             ROOT

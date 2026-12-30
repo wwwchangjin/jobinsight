@@ -92,7 +92,7 @@ def create_app(
         real_ip = (http_request.headers.get("x-real-ip") or "").strip()
         local = {"127.0.0.1", "::1"}
         if (
-            host in local | {"testserver"}
+            host in local | {"testserver", "testclient"}
             and forwarded in {"", *local}
             and real_ip in {"", *local}
         ):
