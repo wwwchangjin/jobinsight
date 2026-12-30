@@ -223,6 +223,7 @@ export function apiError(error: unknown): string {
     ocr_unavailable: '当前设备无法使用 Windows 文字识别。可改用含文字层的 PDF、DOCX 或直接粘贴文字。',
     parser_busy: '当前有其他文件正在处理，请稍后重试。',
     no_evidence: '所选岗位缺少有效技能依据，请换一个岗位。',
+    api_unavailable: '没有连接到 JobInsight 后端，请检查启动地址和开发代理端口。',
     studio_busy: '已有采集实验在运行，请稍后重试。',
     studio_unavailable: '请检查本机回环网络与合成样本是否可用。',
     agent_local_only: 'Agent 采集仅允许在运行服务的本机访问。',
@@ -237,14 +238,22 @@ export function apiError(error: unknown): string {
   if (code === 'ambiguous_selection') return '请选中一段只出现一次的文字。'
   if (code === 'invalid_api_key_format') return '请检查密钥格式。'
   switch (error.response?.status) {
+    case 400:
+      return '请求参数不正确，请检查输入。'
     case 401:
       return '请重新登录，或检查邮箱和密码。'
+    case 403:
+      return '当前操作没有访问权限。'
     case 404:
       return '未找到对应记录。'
+    case 405:
+      return '接口请求方式不匹配，请检查前后端版本。'
     case 409:
       return '记录已更新，请刷新后重试。'
     case 422:
       return '请检查必填内容、长度和日期范围。'
+    case 429:
+      return '请求过于频繁，请稍后重试。'
     case 502:
       return '模型未返回有效结果，请检查密钥或稍后重试。'
     case 504:

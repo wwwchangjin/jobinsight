@@ -132,6 +132,8 @@ npm ci
 npm run dev
 ```
 
+联调时打开后端地址下的 `/api/health` 确认服务，接口文档在 `/docs`。开发代理启动时先检查本机 8000，再检查 8765。要指定其他端口，请在运行 `npm run dev` 前设置 `$env:JOBINSIGHT_API_PORT='端口号'`。启动脚本会打印实际地址，直接打开该地址无需另启前端。Swagger 中先用 `/api/auth/login` 登录，再将返回的 `accessToken` 填入 Authorize。上传简历或岗位表时选择与文件扩展名相符的 `kind`，请求体使用文件原始字节。
+
 完整的架构、数据流程、实验结果和模块说明见
 [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)。公开仓库只附带合成演示数据，不包含真实招聘
 JSON、本地 SQLite、人工标注文件或实验结果。

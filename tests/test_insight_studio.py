@@ -54,9 +54,36 @@ class InsightTests(unittest.TestCase):
         cls.app = create_app(
             cls.path, planning_client_factory=lambda key: cls.model, career_client_factory=lambda: cls.model
         )
-        cls.c = TestClient(cls.app)
+        cls.c = TestClient(cls.app, client=("127.0.0.1", 50000))
         cls.addClassCleanup(cls.c.close)
         cls.owner, cls.other = login(cls.c), login(cls.c)
+
+    def test_openapi_describes_binary_uploads_and_session(self):
+        spec = self.c.get("/openapi.json").json()
+        paths = spec["paths"]
+        self.assertEqual(spec["components"]["securitySchemes"]["HTTPBearer"]["scheme"], "bearer")
+        for method, path in [("get", "/api/profile"), ("post", "/api/auth/logout")]:
+            op = paths[path][method]
+            self.assertEqual(op["security"], [{"HTTPBearer": []}])
+            self.assertNotIn("authorization", [p["name"].lower() for p in op.get("parameters", [])])
+        for path, method in [("/api/insight/reviews", "get"), ("/api/career/advice", "post")]:
+            self.assertCountEqual(paths[path][method]["security"], [{"HTTPBearer": []}, {}])
+        self.assertNotIn("security", paths["/api/auth/login"]["post"])
+        for path in ["/api/resume/parse/{kind}", "/api/resume/postings/{kind}"]:
+            body = paths[path]["post"]["requestBody"]
+            self.assertTrue(body["required"])
+            self.assertEqual(body["content"]["application/octet-stream"]["schema"]["format"], "binary")
+
+    def test_session_statuses_and_optional_reviews(self):
+        self.assertEqual(self.c.get("/api/insight/reviews").status_code, 200)
+        for path in ("/api/users/me", "/api/profile/options", "/api/profile", "/api/profile/skills",
+                     "/api/profile/experiences", "/api/assessments/history", "/api/career-plans"):
+            with self.subTest(path=path):
+                error = self.c.get(path)
+                self.assertEqual(error.status_code, 401)
+                self.assertEqual(error.headers["www-authenticate"], "Bearer")
+                self.assertEqual(self.c.get(path, headers=self.owner).status_code, 200)
+        self.assertEqual(self.c.get("/api/insight/reviews", headers={"Authorization": "invalid"}).status_code, 401)
 
     def test_recent_full_descriptions_filter_before_pagination(self):
         with Database(self.path).connect() as db:

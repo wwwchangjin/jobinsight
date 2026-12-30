@@ -57,6 +57,8 @@ async function useProfile() {
 }
 const occupations = ref<DistributionItem[]>([])
 const occupation = ref('')
+const eligible = computed(() => occupations.value.filter((item) => (item.sample_size ?? item.count) > 0))
+const canAnalyze = computed(() => eligible.value.some((item) => item.label === occupation.value))
 const skillsInput = ref('')
 const datasetType = ref('')
 const isDemo = ref(false)
@@ -110,10 +112,12 @@ onMounted(async () => {
     occupations.value = response.data
     datasetType.value = response.dataset_type
     isDemo.value = response.is_demo
-    if (response.data.length > 0) occupation.value = response.data[0].label
+    occupation.value = eligible.value[0]?.label ?? ''
     if (route.query.from === 'resume' && resume.result?.selected) {
-      occupation.value = resume.result.selected.job.category ?? occupation.value
+      const category = resume.result.selected.job.category
+      occupation.value = eligible.value.find((item) => item.label === category)?.label ?? ''
       useSkills(resume.form.skills)
+      if (!occupation.value) importNote.value += '目标职业暂无分析样本，请手动选择其他方向。'
     }
   } catch {
     error.value = '职业列表加载失败，请确认 FastAPI 服务已启动。'
@@ -128,12 +132,12 @@ function errorMessage(reason: unknown) {
     if (typeof detail === 'string') return detail
     if (Array.isArray(detail)) return detail.map((item) => item.msg).join('；')
   }
-  return '请求失败，请稍后重试。技能输入不会被保存。'
+  return apiError(reason)
 }
 
 async function analyze(generateAI: boolean) {
   error.value = ''
-  if (!occupation.value) {
+  if (!canAnalyze.value) {
     error.value = '请选择目标职业。'
     return
   }
@@ -213,10 +217,11 @@ async function analyze(generateAI: boolean) {
         <span>目标职业</span>
         <select v-model="occupation" :disabled="loadingOccupations || submitting">
           <option value="" disabled>{{ loadingOccupations ? '正在加载职业…' : '请选择职业' }}</option>
-          <option v-for="item in occupations" :key="item.label" :value="item.label">
-            {{ item.label }}（{{ item.count }} 个样本）
+          <option v-for="item in occupations" :key="item.label" :value="item.label" :disabled="item.sample_size === 0">
+            {{ item.label }}（{{ item.sample_size === 0 ? '暂无分析样本' : (item.sample_size ?? item.count) + ' 个有效样本' }}）
           </option>
         </select>
+        <small v-if="!loadingOccupations && !error && !eligible.length">暂无可分析的职业，请先完成岗位技能抽取。</small>
       </label>
       <label class="skill-input-field">
         <span>已掌握技能</span>
@@ -258,8 +263,8 @@ async function analyze(generateAI: boolean) {
             useOwnKey ? '' : '默认使用服务端配置。'
           }}</span
         >
-        <button type="submit" class="ji-btn" :disabled="submitting">本地分析与资料</button>
-        <button type="button" class="ji-btn primary" @click="analyze(true)" :disabled="submitting">
+        <button type="submit" class="ji-btn" :disabled="submitting || !canAnalyze">本地分析与资料</button>
+        <button type="button" class="ji-btn primary" @click="analyze(true)" :disabled="submitting || !canAnalyze">
           <span v-if="submitting" class="button-spinner"></span>
           {{ submitting ? '正在分析…' : '分析并生成 AI 建议' }}
         </button>

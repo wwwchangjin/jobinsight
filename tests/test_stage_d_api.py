@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from jobinsight.api.app import create_app  # noqa: E402
+from jobinsight.db import Database  # noqa: E402
 from jobinsight.llm import (  # noqa: E402
     DeepSeekAPIError,
     DeepSeekResponse,
@@ -58,7 +59,7 @@ class StageDCareerAdviceAPITests(unittest.TestCase):
 
     def _post(self, factory, payload=None):
         with TestClient(
-            create_app(self.database_path, career_client_factory=factory)
+            create_app(self.database_path, career_client_factory=factory), client=("127.0.0.1", 50000)
         ) as client:
             return client.post(
                 "/api/career/advice",
@@ -69,6 +70,28 @@ class StageDCareerAdviceAPITests(unittest.TestCase):
                     "generate_ai_advice": True,
                 },
             )
+
+    def test_occupation_options_distinguish_jobs_from_advice_samples(self) -> None:
+        with Database(self.database_path).connect() as db:
+            db.execute(
+                "UPDATE job_extractions SET status='failed' WHERE job_id IN "
+                "(SELECT job_id FROM jobs WHERE occupation_category='软件开发')"
+            )
+        with TestClient(create_app(self.database_path)) as client:
+            groups = client.get("/api/analytics/occupations").json()["data"]
+            empty = next(g for g in groups if g["label"] == "软件开发")
+            self.assertGreater(empty["count"], 0)
+            self.assertEqual(empty["sample_size"], 0)
+            for group in groups:
+                response = client.post("/api/career/advice", json={
+                    "occupation": group["label"], "user_skills": ["Python"], "generate_ai_advice": False
+                })
+                if group["sample_size"] == 0:
+                    self.assertEqual(response.status_code, 409)
+                    self.assertIn("暂无有效", response.json()["detail"])
+                else:
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json()["data"]["sample_size"], group["sample_size"])
 
     def test_normal_deepseek_response_is_returned_with_gap(self) -> None:
         fake = FakeClient()
@@ -146,8 +169,6 @@ class StageDCareerAdviceAPITests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_source_without_llm_permission_does_not_call_model(self) -> None:
-        from jobinsight.db import Database
-
         with Database(self.database_path).connect() as connection:
             connection.execute(
                 "UPDATE data_sources SET llm_processing_allowed=0 "

@@ -21,7 +21,10 @@ def install(app, catalog, planning_factory=None):
 
     @app.exception_handler(Problem)
     async def safe_error(request, exc):
-        return JSONResponse({"error": exc.code}, status_code=exc.status)
+        return JSONResponse(
+            {"error": exc.code}, status_code=exc.status,
+            headers={"WWW-Authenticate": "Bearer"} if exc.status == 401 else None,
+        )
 
     @app.exception_handler(RequestValidationError)
     async def safe_input(request, exc):

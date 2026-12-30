@@ -8,10 +8,18 @@ from fastapi import APIRouter, Depends, Header, Query, Request
 from pydantic import Field
 from starlette.concurrency import run_in_threadpool
 
-from jobinsight.career.store import Payload, Problem
+from jobinsight.career.store import Payload, Problem, authorization_header
 from . import agent, batch, evidence, learning, question, quality, resume, studio, target
 from .index import Knowledge
 from .evaluation import retrieval_check
+
+
+BINARY_UPLOAD = {
+    "requestBody": {
+        "required": True,
+        "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}},
+    }
+}
 
 
 class Replay(Payload):
@@ -45,14 +53,14 @@ def install(app, workspace, qa_factory=None):
         report["retrieval"] = retrieval_check(evidence.load_jobs(catalog), knowledge)
         return report
 
-    @router.get("/insight/reviews")
+    @router.get("/insight/reviews", openapi_extra={"security": [{}]})
     def reviews(
         kind: Literal["skill", "experience", "education", "cleaning"] | None = None,
         state: Literal["pending", "agree", "reject", "unsure"] | None = None,
         occupation: str | None = Query(None, max_length=100),
         offset: int = Query(0, ge=0),
         limit: int = Query(10, ge=1, le=40),
-        authorization: str = Header(default=""),
+        authorization: str = Depends(authorization_header),
     ):
         owner = workspace.owner(authorization) if authorization else None
         return quality.review_page(workspace, owner, kind, state, offset, limit, occupation)
@@ -109,7 +117,7 @@ def install(app, workspace, qa_factory=None):
         finally:
             guard.release()
 
-    @router.post("/resume/parse/{kind}")
+    @router.post("/resume/parse/{kind}", openapi_extra=BINARY_UPLOAD)
     async def parse_resume(kind: str, request: Request):
         if kind not in resume.FORMATS:
             raise Problem(415, "unsupported_format")
@@ -118,7 +126,7 @@ def install(app, workspace, qa_factory=None):
     def read_batch(data, kind):
         return batch.parse_file(data, kind, evidence.catalog_jobs(catalog))
 
-    @router.post("/resume/postings/{kind}")
+    @router.post("/resume/postings/{kind}", openapi_extra=BINARY_UPLOAD)
     async def parse_postings(kind: Literal["csv", "json"], request: Request):
         return await bounded_upload(
             request, kind, read_batch, batch.LIMIT, batch.MAX_BYTES, "table_too_large"

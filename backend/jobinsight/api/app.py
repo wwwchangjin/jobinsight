@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable, Literal
 
-from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from jobinsight.api.schemas import (
@@ -17,7 +17,7 @@ from jobinsight.api.schemas import (
     JobListResponse,
 )
 from jobinsight import career
-from jobinsight.career.store import Problem
+from jobinsight.career.store import Problem, authorization_header
 from jobinsight.insight import api as insights
 from jobinsight.insight.learning import resources, suggested_practice
 from jobinsight.insight import evidence
@@ -211,19 +211,21 @@ def create_app(
     def occupations() -> dict:
         return service.occupations()
 
-    @application.post("/api/career/advice", response_model=CareerAdviceResponse)
+    @application.post(
+        "/api/career/advice", response_model=CareerAdviceResponse, openapi_extra={"security": [{}]}
+    )
     def career_advice(
         http_request: Request,
         request: CareerAdviceRequest,
         key: str | None = Header(None, alias="X-DeepSeek-API-Key"),
-        authorization: str | None = Header(None),
+        authorization: str = Depends(authorization_header),
     ) -> dict:
         try:
             analysis = career_service.analyze(request.occupation, request.user_skills)
         except OccupationNotFoundError as exc:
-            raise HTTPException(status_code=404, detail=str(exc)) from exc
+            raise HTTPException(status_code=404, detail="找不到该职业的可用岗位，请刷新后重新选择。") from exc
         except NoValidExtractionError as exc:
-            raise HTTPException(status_code=409, detail=str(exc)) from exc
+            raise HTTPException(status_code=409, detail="该职业暂无有效的技能抽取样本，请选择其他职业。") from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

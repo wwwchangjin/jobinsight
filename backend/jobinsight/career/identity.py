@@ -6,11 +6,11 @@ import time
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import Depends, Header
+from fastapi import Depends
 from pydantic import Field, model_validator
 
 from .market import clean_skills
-from .store import Payload, Problem, Store, digest, encode, now, password_hash, uid
+from .store import Payload, Problem, Store, authorization_header, digest, encode, now, password_hash, uid
 
 Name = Annotated[str, Field(min_length=1, max_length=100)]
 Skill = Annotated[str, Field(min_length=1, max_length=160)]
@@ -157,7 +157,7 @@ def install(router, store: Store):
         return dict(accessToken=token, tokenType="Bearer", expiresIn=TTL, user=public_user(row))
 
     @router.post("/auth/logout", status_code=204)
-    def logout(owner: str = auth, authorization: str = Header()):
+    def logout(owner: str = auth, authorization: str = Depends(authorization_header)):
         with store.private.connect() as db:
             db.execute("DELETE FROM sessions WHERE owner=? AND digest=?",
                        (owner, digest(authorization.partition(" ")[2])))

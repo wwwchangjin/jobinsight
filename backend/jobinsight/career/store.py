@@ -6,10 +6,20 @@ import time
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from fastapi import Header
+from fastapi import Depends, Request
+from fastapi.security import HTTPBearer
 from pydantic import BaseModel, ConfigDict
 
 from jobinsight.db import Database
+
+
+# Keep token validation in Store.owner. The HTTPBearer dependency tells OpenAPI
+# to send Authorization via its security scheme, not a regular header parameter.
+_session = HTTPBearer(auto_error=False, description="登录后填写 /api/auth/login 返回的 accessToken。")
+
+
+def authorization_header(request: Request, _credentials=Depends(_session)) -> str:
+    return request.headers.get("Authorization", "")
 
 
 class Payload(BaseModel):
@@ -80,7 +90,7 @@ class Store:
             db.execute("PRAGMA journal_mode = WAL")
             db.executescript(SCHEMA)
 
-    def owner(self, authorization: str = Header(default="")) -> str:
+    def owner(self, authorization: str = Depends(authorization_header)) -> str:
         scheme, _, token = authorization.partition(" ")
         if scheme.lower() == "bearer" and token:
             with self.private.connect() as db:

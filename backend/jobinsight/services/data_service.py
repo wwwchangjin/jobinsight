@@ -450,7 +450,22 @@ class JobDataService:
         )
 
     def occupations(self) -> dict[str, Any]:
-        return self._distribution("COALESCE(j.occupation_category, j.industry)")
+        # Industry labels can be displayed but only extracted occupations are valid advice targets.
+        with self.database.connect() as connection:
+            rows = connection.execute(
+                f"""
+                SELECT COALESCE(NULLIF(TRIM(COALESCE(j.occupation_category, j.industry)), ''), '未标注') AS label,
+                       COUNT(*) AS count,
+                       COUNT(CASE WHEN e.id IS NOT NULL AND j.occupation_category=TRIM(j.occupation_category)
+                                  AND j.occupation_category<>'' THEN 1 END) AS sample_size
+                FROM jobs AS j
+                JOIN data_sources AS ds ON ds.name=j.source
+                {LATEST_EXTRACTION_JOIN}
+                WHERE ds.display_allowed=1
+                GROUP BY label ORDER BY count DESC, label
+                """
+            ).fetchall()
+        return {**self.dataset_metadata(), "data": [dict(row) for row in rows]}
 
 
 __all__ = ["JobDataService"]
