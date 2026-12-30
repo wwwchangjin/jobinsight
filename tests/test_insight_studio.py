@@ -336,6 +336,55 @@ class InsightTests(unittest.TestCase):
             self.assertNotIn(value, res.text)
         self.assertFalse(self.model.calls)
 
+    def test_remote_server_key_advice_requires_login(self):
+        body = dict(occupation="软件开发", user_skills=["Git"], generate_ai_advice=True)
+        remote = {"X-Forwarded-For": "203.0.113.9"}
+        blocked = self.c.post("/api/career/advice", json=body, headers=remote)
+        self.assertEqual(blocked.status_code, 200)
+        self.assertEqual(blocked.json()["data"]["ai_advice_status"], "unavailable")
+        self.assertIn("登录", blocked.json()["data"]["ai_error"])
+        self.assertFalse(self.model.calls)
+        authed = self.c.post("/api/career/advice", json=body, headers={**remote, **self.owner})
+        self.assertNotEqual(authed.json()["data"]["ai_advice_status"], "unavailable")
+        self.assertTrue(self.model.calls)
+
+    def test_planning_context_redacts_private_contacts(self):
+        self.model.calls.clear()
+        exp = dict(
+            type="PROJECT",
+            title="联系我 13812345678",
+            organization="示例组织",
+            roleTitle="开发",
+            description="邮箱 private@example.invalid，项目主页 https://example.invalid/demo",
+        )
+        self.c.post("/api/profile/experiences", headers=self.owner, json=exp)
+        task = dict(
+            title="练习",
+            description="完成练习",
+            skillName="Docker",
+            priority="HIGH",
+            estimatedHours=3,
+            recommendationBasis="技能差距",
+            deliverable="练习结果",
+            acceptanceCriteria="标准检验",
+        )
+        self.model.reply = dict(
+            title="计划",
+            summary="说明",
+            recommendationBasis="依据",
+            phases=[dict(title="阶段", description="说明", tasks=[task])],
+        )
+        response = self.c.post(
+            "/api/career-plans",
+            json={"assessmentId": self.assess()["id"]},
+            headers={**KEY, **self.owner},
+        )
+        self.assertEqual(response.status_code, 201)
+        sent = "\n".join(self.model.calls)
+        for value in ("13812345678", "private@example.invalid", "https://example.invalid/demo"):
+            self.assertNotIn(value, sent)
+        self.assertIn("已隐藏", sent)
+
     def test_career_priority_links_come_from_catalog(self):
         self.model.reply = dict(
             summary="先补足版本管理能力。",

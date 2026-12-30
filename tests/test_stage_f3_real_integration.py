@@ -59,6 +59,10 @@ class SkillNormalizerTests(unittest.TestCase):
         self.assertIn("reclassified_from_professional", communication.normalization_reason)
 
 
+@unittest.skipUnless(
+    REAL_DB.is_file() and CLEANED.is_file(),
+    "需要本地阶段 F3 数据库与清洗结果",
+)
 class StageF3PersistenceTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -126,6 +130,10 @@ class StageF3PersistenceTests(unittest.TestCase):
             self.assertTrue(all(item["job_count"] <= occupation["sample_size"] for item in occupation["items"]))
 
 
+@unittest.skipUnless(
+    REAL_DB.is_file(),
+    "需要本地真实岗位库 data/stage_e2_import_test.db",
+)
 class RealDatabaseAPITests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

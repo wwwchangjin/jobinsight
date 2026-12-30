@@ -17,6 +17,8 @@ JobInsight 是一个“招聘数据采集、治理、结构化抽取、统计分
 
 面向的主要使用者是课程研究人员、需要了解岗位需求的学生，以及负责实验报告和展示材料的项目组员。当前系统是本地研究与演示系统，不是面向公众运营的招聘平台。
 
+在数据管线之上，当前版本还实现了面向个人的职业工作台：账号与个人档案、简历上传与岗位匹配、技能关联分析、检索增强岗位问答、可选的 AI 学习建议与学习资源目录、学习计划、数据质量评估，以及由 DeepSeek 调度的有界采集 Agent。这些功能的实现范围与边界见 2.8–2.15；其中尚未实现的部分会明确标注。
+
 当前本地研究库（不随 GitHub 仓库发布）包含 238 条岗位，其中 74 条为 `full_jd`、164 条为 `list_only`，覆盖 8 个职业类别；74 条完整 JD 已完成 F1 清洗、F2 v2 抽取和 F3 规则标准化。公开仓库只保留合成数据与重建脚本，避免发布真实岗位文本和本地数据库。
 
 ### 1.2 整体解决思路
@@ -111,33 +113,117 @@ F3 技能标准化使用 `config/skill_normalization.json`：
 
 ### 2.6 FastAPI 查询与统计
 
-FastAPI 位于 `backend/jobinsight/api/`，Service 层负责数据库访问。已实现：
+FastAPI 位于 `backend/jobinsight/api/`，面向岗位库与职业工作台的路由分布在 `api/app.py`、`insight/api.py` 与 `career/` 下的模块中。已实现：
 
-- `GET /api/health`
-- `GET /api/jobs`
-- `GET /api/jobs/{job_id}`
-- `GET /api/analytics/overview`
-- `GET /api/analytics/skills`
-- `GET /api/analytics/skill-categories`
-- `GET /api/analytics/skills-by-occupation`
-- `GET /api/analytics/skill-coverage`
-- `GET /api/analytics/education`
-- `GET /api/analytics/experience`
-- `GET /api/analytics/occupations`
-- `POST /api/career/advice`
+- 岗位与统计：`/api/health`、`/api/jobs`、`/api/jobs/{job_id}`，以及 `/api/analytics/` 下的 `overview`、`skills`、`skill-categories`、`skills-by-occupation`、`skill-coverage`、`education`、`experience`、`occupations`、`skill-demand`。
+- 就业建议：`POST /api/career/advice`（本地差距分析，可选 AI 建议）。
+- 洞察：`/api/insight/market`、`/api/insight/associations`、`/api/insight/ask`、`/api/insight/quality`、`/api/insight/reviews`（GET/PUT 人工复核）。
+- 简历与目标：`/api/resume/parse/{kind}`、`/api/resume/postings/{kind}`、`/api/resume/target`、`/api/resume/match`、`/api/resume/compare-list`。
+- 学习资源：`/api/learning/library`、`/api/learning/resources`。
+- 采集实验：`/api/studio/replay`、`/api/studio/agent`（GET/POST）。
+- 账号与档案：`/api/auth/*`、`/api/users/me`、`/api/profile`、`/api/profile/skills`、`/api/profile/options`、`/api/profile/experiences`、`/api/profile/embeddings/refresh`。
+- 评估与计划：`/api/assessment-jobs`、`/api/assessments*`、`/api/career-plans*`、`/api/learning-tasks/{task_id}`、`/api/career-records/{kind}/{id}`（含删除预览与删除）。
 
-统计由 SQLite 查询产生，不硬编码图表数字。响应携带 `dataset_type`、`is_demo` 和来源信息。岗位与统计只使用 `display_allowed=1` 的来源；同一岗位有多个成功抽取版本时，服务会按明确优先级选择一个最新有效版本，避免重复统计。
+统计由 SQLite 查询产生，不硬编码图表数字。响应携带 `dataset_type`、`is_demo` 和来源信息。岗位与统计只使用 `display_allowed=1` 的来源；发送给第三方模型前还会检查 `llm_processing_allowed`。同一岗位有多个成功抽取版本时，服务会按明确优先级选择一个最新有效版本，避免重复统计。
 
 ### 2.7 Vue 可视化与智能就业建议
 
-前端采用 Vue 3、TypeScript、Vite、Axios、Vue Router 和 ECharts，页面包括：
+前端采用 Vue 3、TypeScript、Vite、Axios 和 Vue Router，页面包括：
 
-1. 数据概览：岗位数、完整 JD、技能覆盖、职业数、专业/软技能排行、技能类别、学历、经验和职业分布。
-2. 岗位库：按关键词和职业搜索、分页、进入岗位详情。
-3. 岗位详情：原始字段、F1 清洗 JD、F2 抽取、F3 标准技能和待复核项。
-4. 就业建议：选择数据库中的职业，输入已掌握技能，查看匹配技能、未声明掌握的技能项、岗位频次和分类 Top 20。
+1. 数据概览：收录岗位、可匹配岗位、已识别技能、月薪中位数、各职业方向薪资区间与岗位量、专业/软技能需求排行、学历/经验/技能类别分布和各方向 Top 技能。
+2. 岗位库：关键词（可选千问混合检索）、城市、学历、来源、可评估、完整 JD、应届、技能、排序和分页，筛选条件同步到地址栏。
+3. 岗位详情：原始字段、清洗后的 JD、证据化技能、学历/经验标注冲突和待复核项。
+4. 技能关联：选择技能后查看共现岗位数、条件占比与 lift，配合关系图和关联岗位列表，并可跳转学习资源。
+5. 岗位问答：自然语言提问，展示问题解析出的条件、命中的统计范围、答案摘要、匹配岗位引文和检索得分；可选 DeepSeek 从给定引文中做抽取式核对。
+6. 简历匹配：上传/粘贴简历，核对抽取技能，匹配单个岗位或岗位表（CSV/JSON），查看加权覆盖率、技能差距、同类岗位共现与学习资源。
+7. 就业建议：选择数据库中的职业，输入已掌握技能，查看匹配技能、未声明掌握的技能项、岗位频次和分类 Top 20；可选择用 DeepSeek 生成学习建议。
+8. 技能评估、学习计划、个人档案、登录/注册：见 2.8 与 2.12。
+9. 采集实验室：规则实验（含合成 HTTP 接口的策略对比）与 Agent 调度（见 2.15）。
+10. 数据质量：来源汇总结算、冲突与待复核队列、按账号保存的人工复核意见、检索评测与对比实验指标。
 
-就业建议首先运行本地确定性差距分析。用户可以选择不调用 AI；请求 AI 时才由 `CareerAdvisor` 使用 DeepSeek 生成学习概述、优先项、步骤和练习项目。缺少 API Key、来源不允许模型处理或请求失败时，页面仍保留规则分析结果。用户输入的技能不会持久化。
+就业建议首先运行本地确定性差距分析。用户可以选择不调用 AI；请求 AI 时才由 `CareerAdvisor` 使用 DeepSeek 生成学习概述、优先项、步骤和练习项目。缺少 API Key、来源不允许模型处理、远程未登录且没有个人密钥、或请求失败时，页面仍保留规则分析结果。用户输入的技能不会持久化。
+
+界面采用侧边栏分组导航与 `ji-*` 设计类（`frontend/src/system.css`），部分早期页面仍沿用 `workspace`/`panel` 样式；图表以自定义 SVG/CSS 实现，`EChart.vue` 组件目前未被页面引用。
+
+### 2.8 账号与个人档案
+
+账号、会话、档案、评估、计划和复核意见存储在岗位库旁的独立 `<库名>.career.db` 中，与岗位主库分离。
+
+- 注册、登录、登出与当前用户查询；密码使用 scrypt 加盐哈希，令牌只保存 SHA-256 摘要，有效期 24 小时。
+- 前端将令牌与个人 DeepSeek 密钥保存在 `sessionStorage`（同源脚本可访问，关闭标签页后清除）。
+- 个人档案包含学历、专业、经验区间、薪资区间、期望城市/岗位/行业，以及技能列表与证书/实习/项目经历；选项来自当前可展示岗位库。
+- 档案或技能变更会清除旧的档案向量；需要时手动调用 `POST /api/profile/embeddings/refresh` 使用千问 embedding 更新。档案向量目前只存储，不参与岗位排序。
+- 发送给 DeepSeek 前，规划上下文中的档案、技能和经历文本会先对邮箱、手机号、URL、密钥样字符串做脱敏替换，经历说明截断为每条最多 1200 字、最多 30 条。
+
+尚未实现：修改密码、找回密码、注销账号、登录失败限流。
+
+### 2.9 简历上传与岗位匹配
+
+简历读取在服务端内存和临时子进程中完成，不写入数据库，也不发送给大模型（读取与匹配均可用适配器或用户手动粘贴文字替代）。
+
+- 支持 PDF（最多 8 页，其中最多 4 页扫描页可走 OCR）、DOCX、TXT、Markdown 和常见图片；文件上限 8 MB、文字上限 8 万字符。
+- 图片和扫描页使用 Windows 自带 OCR（`insight/windows_ocr.ps1`），非 Windows 环境会返回 `ocr_unavailable`；PDF 文字层、DOCX 等不依赖 OCR。
+- 解析进程有超时与并发限制（同时最多 2 份），PDF 解析库不可用时给出明确错误。
+- 技能识别基于 `config/skill_normalization.json` 别名、内置扩展词典与软技能集合；按行保留证据，排除“正在学习/不熟悉/目标技能”等否定或学习计划语境，并对联系方式先脱敏。
+- 匹配算法：专业技能每项权重 2 分、通用能力 1 分，计算加权覆盖率；学历与经验作为独立对照项，不做静默淘汰。结果包含已匹配/未匹配技能、同类岗位共现频次与学习资源。
+- 批量岗位表支持 CSV/JSON 模板，单批最多 100 条、512 KB；至少需要岗位名称与岗位要求，跳过未找到要求或重复记录；自定义岗位不写入公共岗位库。
+- 评估记录保存目标岗位快照与用户当时填写的技能，不保存简历原文；自定义岗位仅支持本地学习计划。
+
+尚未实现：非 Windows OCR、基于城市/薪资/学历偏好的可选排序或过滤、简历版本保存、LLM 抽取简历。
+
+### 2.10 技能关联分析
+
+`/api/insight/associations` 对指定职业范围（可选）或全库中含可核验技能的岗位计算：
+
+- 选中技能（或默认最高频专业技能）的岗位数与各关联技能共现数；
+- 条件占比 `n(A∩B)/n(A)` 与 lift `n(A∩B)·N / (n(A)·n(B))`；
+- 同一岗位重复技能只计一次；返回关系图数据与关联岗位卡片列表。
+
+这是描述性共现指标，不表示因果或技能先修关系；样本较少时容易波动。当前关联岗位列表未分页。
+
+### 2.11 检索增强岗位问答（RAG）
+
+`/api/insight/ask` 是本地抽取式问答：
+
+1. `insight/question.py` 解析问题中的技能、城市、学历、经验、薪资区间及对比/分布等意图，拒绝不支持的薪资口径（如年薪、日薪）、矛盾区间和极值问题。
+2. 检索层 `insight/index.py` 建立中文二元组与英文词项的 BM25 + TF-IDF 向量空间索引，按 RRF 融合排序；索引按内容摘要增量更新并缓存在个人侧 `<库名>.career.db` 中，不保存问题、简历或明文 JD。
+3. 结构化过滤先限定可展示且可核验的岗位集合，再在范围内计算分布或列出引文；回答展示统计分母、引文原文片段、技能与检索分数。
+4. 可选 DeepSeek 增强：模型只能在给定引文范围内做抽取式核对输出，必须满足 Schema 且内容需在引文中可定位；失败或未配置时保留本地回答。
+
+说明：这属于基于词项检索的检索增强问答（BM25/TF-IDF + RRF），不是向量嵌入检索，也不是自由生成式 RAG。千问 embedding 仅用于 `/api/jobs?hybrid=1` 的岗位搜索重排与档案向量存储。
+
+### 2.12 学习建议、学习资源与学习计划
+
+- 学习资源目录 `config/learning_resources.json` 收录人工整理的课程与文档资源，覆盖常见技能；链接仅允许白名单 HTTPS 域名，未收录技能回退到 B 站搜索链接。页面提供按频道/关键词搜索与分页。
+- 就业建议和简历差距中的学习资源来自同一目录；本地练习建议基于岗位技能缺口生成可执行步骤与验收标准。
+- 学习计划支持本地生成（按未匹配技能和每周可投入时间安排任务）和 DeepSeek 生成；计划包含阶段、任务、优先级、预计小时、推荐理由、交付物和验收标准。
+- 支持勾选任务状态并统计进度；支持整体重新生成或选中一段文字局部修订，保留修订历史；任务每次生成都会重新附带资源目录匹配的链接，不采纳模型生成的网址。
+- 生成/修订必须提供个人 DeepSeek 密钥并放在 `X-DeepSeek-API-Key` 请求头中，不存入后端；来源未授权模型处理时拒绝生成。
+
+尚未实现：修订版本回滚、ICS 导出、资源链接自动巡检、学习时长统计。
+
+### 2.13 数据质量评估
+
+`GET /api/insight/quality` 汇总：来源许可与展示状态、采集批次统计、保留/可评估/有效月薪漏斗、学历/经验/清洗/技能冲突数量、模型与 Prompt 版本分布、Token 消耗；若存在可展示的 BOSS 来源且本地有 `reports/` 冻结产物，则附加对比实验基准。`GET/PUT /api/insight/reviews` 按内容摘要生成复核队列，冲突或证据变化后原复核自动失效，复核意见按账号隔离保存。
+
+检索评测 `evaluation.retrieval_check` 在合成演示库使用内置标注、或本地冻结标注（若有）计算 Hit@k 与 MRR；未授权数据不进入评测输出。公开仓库不含 `reports/` 与真实标注，因此公开展示环境通常只看到来源与冲突统计。
+
+### 2.14 数据可视化与前端结构
+
+- `frontend/src/App.vue` 提供侧边栏分组、登录态恢复、路由标题和移动端布局；`system.css` 定义新工作台样式。
+- 图表组件包括分布条形卡（`DistributionCard.vue`）、职业薪资区间/岗位量对比、技能排行条和技能关联关系图（SVG/CSS 实现）。
+- 前端辅助逻辑（技能覆盖、计划进度、修订选择、密钥存储等）有独立 Node 单元测试，`npm run test:unit` 不依赖浏览器。
+
+### 2.15 LLM Agent 自动化采集
+
+`POST /api/studio/agent`（仅本机回环客户端可用）由 DeepSeek 在每轮从服务端提供的动作列表中选择下一步；最多 4 轮、预算 1–16，每次运行前必须在界面勾选费用确认，失败不自动重试模型。
+
+- 模型只能看到任务类型、匿名编号、组别、已有详情数、本次命中数、剩余预算和历史汇总数字，不能指定 URL、文件路径或数据库写入。
+- 来源一：BOSS 公开首页（先核对 robots，只读公开首页与最多 3 条无参数详情；重定向、验证、限流或非预期响应即停止；样本仅写入 `data/raw/boss_public/<批次号>/`，需用 `scripts/import_boss_public.py` 预检后显式导入）。
+- 来源二：已有 BOSS 本地导出批次（用 Manifest 与预检核验，只读比对主库，不联网）。
+- 来源三：合成 HTTP 数据（本机服务，可模拟 503/429，用于复现实验）。
+- 公开首页与本地批次结果在临时数据库核对，不自动写入主库；演示模式禁用真实来源并剥离密钥。
+- 采集 Agent 依赖服务端 `DEEPSEEK_API_KEY`，不接受个人请求头密钥；公开公网部署时应关闭或隐藏该入口。
 
 ## 3. 整体技术架构
 
@@ -145,11 +231,13 @@ FastAPI 位于 `backend/jobinsight/api/`，Service 层负责数据库访问。�
 
 | 层次 | 技术 | 职责 |
 | --- | --- | --- |
-| 采集与适配 | Python、内置 boss-zhipin-scraper、Chrome CDP | 获取/读取岗位列表与详情，输出原生 JSON |
-| 后端 | Python 3.11、FastAPI、Pydantic | 数据治理、业务服务、校验和 HTTP API |
-| 数据库 | SQLite | 来源追溯、岗位、清洗、抽取、标准化与任务状态 |
-| LLM | DeepSeek Chat Completions | 复杂 JD 的结构化语义抽取和可选就业建议 |
-| 前端 | Vue 3、TypeScript、Vite、Axios、ECharts | 查询、详情、统计图表和技能差距交互 |
+| 采集与适配 | Python、内置 boss-zhipin-scraper、Chrome CDP、公开首页只读采集 | 获取/读取岗位列表与详情，输出原生 JSON 或待审快照 |
+| 后端 | Python 3.11、FastAPI、Pydantic | 数据治理、业务服务、账号与工作台、校验和 HTTP API |
+| 数据库 | SQLite（岗位主库）+ `<库名>.career.db`（个人侧库，WAL） | 来源追溯、岗位、清洗、抽取、标准化、账号、评估、计划、索引与复核 |
+| LLM | DeepSeek Chat Completions（可选） | 复杂 JD 抽取、就业建议、计划生成与修订、问答引文核对、采集 Agent 调度 |
+| 向量（可选） | 千问 `text-embedding-v4` | 岗位混合搜索重排、档案向量刷新 |
+| 前端 | Vue 3、TypeScript、Vite、Axios、Vue Router | 查询、详情、自定义 SVG/CSS 图表和工作台交互 |
+| 文档解析 | pypdfium2、defusedxml、Windows OCR（PowerShell） | 简历与岗位表读取；OCR 仅在 Windows 可用 |
 | 测试 | Python `unittest`、Node test、Mock | 离线回归、API、流程和前端辅助逻辑验证 |
 
 ### 3.2 架构图
@@ -158,12 +246,15 @@ FastAPI 位于 `backend/jobinsight/api/`，Service 层负责数据库访问。�
 flowchart LR
     U[用户/研究人员] --> V[Vue 3 前端]
     V -->|Axios / JSON| A[FastAPI]
-    A --> S[Service 层]
-    S --> D[(SQLite)]
+    A --> S[Service 与工作台层]
+    S --> D[(岗位主库 SQLite)]
+    S --> PDB[(个人侧 career.db)]
     S --> C[职业差距规则分析]
     C -.按请求且获授权.-> L[DeepSeek API]
+    S -.可选.-> L
+    S -.可选.-> QW[千问向量 API]
 
-    B[内置 BOSS 采集器] --> J[原生 jobs/details JSON]
+    B[内置 BOSS 采集器 / 公开首页只读采集] --> J[原生 jobs/details JSON 或待审快照]
     J --> P[适配与质量预检]
     P --> D
     D --> Q[F1 JD 清洗]
@@ -173,6 +264,8 @@ flowchart LR
     D --> N[F3 技能/学历标准化]
     N --> D
 ```
+
+个人工作台数据（账号、档案、评估、学习计划、复核、检索索引）存放在独立的 `career.db`，不写回岗位主库；简历原文只存在于服务端内存与临时子进程，不进入任何数据库。
 
 前端从不直接读 JSON 或 SQLite；后端从不把 API Key 返回给前端。数据源策略在数据库和配置中保留，展示与第三方模型处理分别判断。
 
@@ -199,7 +292,7 @@ flowchart TD
     EX --> API
     NS --> API
     NE --> API
-    API --> UI[Vue 页面与 ECharts]
+    API --> UI[Vue 页面与自定义图表]
 ```
 
 各阶段的证据边界如下：
@@ -304,7 +397,13 @@ DeepSeek 的耗时和 Token 来自历史 F2 调用记录，本次比较阶段只
 - DeepSeek 多职业结构化抽取、重试、错误隔离、Token 与版本记录。
 - 学历和技能确定性标准化，未知/模糊技能保留待复核。
 - FastAPI 岗位/统计/就业建议接口。
-- Vue 数据概览、岗位库、详情和就业建议页面。
+- Vue 数据概览、岗位库、详情、技能关联、岗位问答、简历匹配、就业建议、技能评估、学习计划、个人档案、采集实验室和数据质量页面。
+- 账号与个人档案、个性化评估、学习计划生成/修订/进度跟踪。
+- 简历上传解析（内存处理、不落库）、加权匹配与批量岗位表对比。
+- BM25 + TF-IDF 检索增强岗位问答，带统计范围、引文和可选模型引文核对。
+- 学习资源目录与本地练习建议；可选的 AI 学习建议与计划修订。
+- 数据来源/冲突/复核队列/检索评测的数据质量评估。
+- 由 DeepSeek 调度的有界采集 Agent（BOSS 公开首页、本地批次、合成 HTTP）。
 - 规则与 DeepSeek 的同样本对比、人工 Ground Truth 和可重复指标计算。
 - Python 与前端自动化测试。
 
@@ -315,6 +414,8 @@ DeepSeek 的耗时和 Token 来自历史 F2 调用记录，本次比较阶段只
 - 可复现：规则版本、固定样本、人工 Ground Truth 和独立验证脚本共同约束实验。
 - 方法协同：规则处理确定性边界，LLM 处理复杂语义，再由规则做标准化和落地校验。
 - 权限分离：采集、第三方模型处理和展示是三个独立控制面。
+- 隐私边界：简历原文不落库不送模型；个人数据与岗位主库分离；发送给模型的档案文本先脱敏。
+- 成本与安全边界：Agent 仅有界调度且仅本机可用；AI 功能按请求计费并需显式确认或密钥。
 
 ## 8. 局限性与改进方向
 
@@ -326,15 +427,22 @@ DeepSeek 的耗时和 Token 来自历史 F2 调用记录，本次比较阶段只
 - LLM 仍可能漏提、过度抽取，或使用与人工标准不同的技能粒度。
 - BOSS 来源的 `license_status` 仍为 `pending`；当前本地配置中的处理/展示确认不能推导为通用公开再发布许可。
 - GitHub 仓库不包含真实岗位、数据库、人工标注和实验报告；新克隆默认只能重建合成演示库。
-- 系统没有用户注册、登录、RAG、向量数据库或复杂 Agent。
+- 岗位问答是基于词项检索（BM25/TF-IDF + RRF）的抽取式 RAG，不是向量嵌入检索或自由生成；档案向量目前只存储、未参与岗位排序。
+- 技能关联岗位列表未分页；数据质量接口与人工复核队列每次请求全量重算，大规模库下需要缓存。
+- 简历 OCR 仅支持 Windows；Linux 容器中图片与扫描 PDF 无法识别。
+- 账号体系尚无修改密码、找回密码、注销账号和登录失败限流；令牌保存在 `sessionStorage`。
+- 公网部署尚未提供：`run_local.py` 只监听回环地址，CORS 与 TrustedHost 写死本机来源；未有 Dockerfile、Nginx 配置或 CI 流程；采集 Agent 仅允许本机访问。
+- 部分历史测试依赖本地未入库的 `data/processed/`、`reports/` 等文件，缺少时会自动跳过。
 
 ### 8.2 后续建议（尚未实现）
 
 - 扩大已授权数据的城市、职业和时间范围，重复实验并报告置信区间。
 - 将经验字段扩展为数值门槛与语义类别并存，同时保持向后兼容。
 - 完善技能本体、别名审核和跨职业分类，但避免未经验证的模糊合并。
-- 建立字段级规则/LLM 冲突检测与人工复核工作台。
+- 在人工复核队列基础上增加跨账号共享意见、一致性统计，以及字段级规则/LLM 自动冲突裁决。
 - 对 Prompt、模型版本和抽取一致性做更大规模消融实验。
+- 为公网演示补充 Dockerfile/Nginx/CI 配置，收紧 CORS 与账号安全，并只发布合成演示库。
+- 问答增加可选向量检索与多轮追问；简历匹配加入可选偏好过滤与非 Windows OCR；学习计划增加版本回滚与导出；学习资源增加链接巡检。
 
 ## 9. 项目运行方法
 
@@ -366,7 +474,13 @@ Copy-Item .env.example .env
 python scripts\build_stage_c_demo.py --database data\stage_c_demo.db
 ```
 
-如果只需要空的正式 Schema 和来源登记，可运行：
+完整工作台演示（64 条合成岗位，供简历匹配、问答、质量评估等使用）可运行：
+
+```powershell
+python scripts\build_showcase.py --database data\showcase.db
+```
+
+也可直接双击 `启动演示.cmd`：以 `JOBINSIGHT_DEMO_MODE=1` 启动本机服务、自动构建或复用 `data/showcase.db`，并剥离本地 `.env` 中的密钥。如果只需要空的正式 Schema 和来源登记，可运行：
 
 ```powershell
 python scripts\init_db.py
@@ -409,16 +523,18 @@ npm run build
 Set-Location ..
 ```
 
-在线采集、真实 DeepSeek 调用和真实数据导入都不是默认安装验证步骤，需要单独确认来源权限、配置和输入范围。
+在线采集、真实 DeepSeek 调用和真实数据导入都不是默认安装验证步骤，需要单独确认来源权限、配置和输入范围。依赖本地未入库文件（`data/jobinsight.db`、`data/stage_e2_import_test.db`、`data/processed/`、`reports/` 等）的测试在文件缺失时会自动跳过，不会导致干净克隆的全量测试失败。
 
 ## 10. 核心目录说明
 
 ```text
 JobInsight/
 ├─ backend/jobinsight/          Python 核心包
-│  ├─ api/                      FastAPI 路由和 Pydantic 响应模型
-│  ├─ collectors/               适配、预检、Manifest 与批次编排
+│  ├─ api/                      FastAPI 入口、岗位/统计/就业建议接口
+│  ├─ career/                   账号档案、评估、学习计划、历史删除、混合搜索
+│  ├─ collectors/               适配、预检、Manifest、批次编排、公开首页与本地采集
 │  ├─ education/                学历确定性标准化
+│  ├─ insight/                  市场洞察、技能关联、简历匹配、RAG 问答、学习资源、质量评估、采集 Agent
 │  ├─ llm/                      DeepSeek 客户端、JD 抽取、职业建议
 │  ├─ quality/                  JD 清洗、脱敏和质量检测
 │  ├─ services/                 数据、抽取、质量、标准化和建议服务
@@ -427,11 +543,11 @@ JobInsight/
 │  └─ models.py                 统一岗位与来源策略模型
 ├─ collectors/boss-zhipin-scraper/
 │                               内置 MIT 开源采集器及其测试/许可证
-├─ config/                      数据源、执行开关、职业和技能映射模板
+├─ config/                      数据源、执行开关、职业/技能映射、学习资源目录
 ├─ data/synthetic/              可提交的合成演示输入与预期抽取
 ├─ experiments/                 传统规则与 DeepSeek 对比实验源码
-├─ frontend/                    Vue 3 页面、API 客户端和前端测试
-├─ scripts/                     初始化、清洗、抽取、标准化和验证入口
+├─ frontend/                    Vue 3 页面、API 客户端、系统样式和前端测试
+├─ scripts/                     初始化、清洗、抽取、标准化、演示启动和验证入口
 ├─ tests/                       JobInsight Python 自动化测试
 ├─ .env.example                 无凭据环境变量模板
 ├─ pyproject.toml               Python 包与依赖配置
@@ -454,12 +570,13 @@ JobInsight/
 4. 数据处理与算法：`job_id` 关联、幂等导入、F1 清洗、F2 抽取、F3 标准化。
 5. 对比实验：24 条、8 类、人工 Ground Truth、同样本评价设计。
 6. 实验结果：学历/经验分类指标、专业/软技能集合指标、耗时和 Token。
-7. 结论：不同字段适合不同方法，混合架构优于“一种方法包办全部”。
-8. 局限与下一步：样本量、技能词典、经验 Schema、人工复核和授权边界。
+7. 扩展系统：个人档案与技能评估、简历匹配、技能关联、RAG 岗位问答、学习建议与资源目录、学习计划、数据质量评估和 LLM 采集 Agent。
+8. 结论：不同字段适合不同方法，混合架构优于“一种方法包办全部”。
+9. 局限与下一步：样本量、技能词典、经验 Schema、人工复核、OCR/平台限制和授权边界。
 
 ### 11.2 建议展示的素材
 
-- 系统页面：数据概览、岗位库、岗位详情、就业建议各一张。
+- 系统页面：数据概览、岗位库、岗位详情、技能关联、岗位问答、简历匹配、就业建议、学习计划、数据质量各一张。
 - 架构图：本文“整体技术架构” Mermaid 图。
 - 业务流程图：本文“核心业务流程” Mermaid 图。
 - 数据保护图：原始 JD → 清洗 JD → 抽取 → 标准化四层分离。

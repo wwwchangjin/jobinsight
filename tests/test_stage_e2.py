@@ -343,6 +343,10 @@ class StageE2BatchTests(unittest.TestCase):
             "online_halted_after_access_restriction",
         )
 
+    @unittest.skipUnless(
+        (ROOT / "data" / "raw" / "boss" / "202611" / "shanghai_python" / "manifest.json").is_file(),
+        "需要本地 BOSS 批次数据",
+    )
     def test_upstream_legacy_boss_name_is_mapped_as_brand_company(self) -> None:
         manifest = ROOT / "data" / "raw" / "boss" / "202611" / "shanghai_python" / "manifest.json"
         collector = BossZhipinJSONCollector(

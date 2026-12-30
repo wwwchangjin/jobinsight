@@ -77,6 +77,7 @@ class Store:
         self.catalog = catalog
         self.private = Database(catalog.path.with_suffix(".career.db"))
         with self.private.connect() as db:
+            db.execute("PRAGMA journal_mode = WAL")
             db.executescript(SCHEMA)
 
     def owner(self, authorization: str = Header(default="")) -> str:

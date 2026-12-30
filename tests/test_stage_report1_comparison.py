@@ -78,6 +78,10 @@ class TraditionalExtractorTests(unittest.TestCase):
         self.assertEqual(_experience_bucket(10), "10年以上")
 
 
+@unittest.skipUnless(
+    REAL_DB.is_file() and CLEANED.is_file(),
+    "需要本地真实岗位库与清洗结果",
+)
 class PhaseOneIntegrationTests(unittest.TestCase):
     def test_real_scope_preparation_is_read_only_reproducible_and_complete(self) -> None:
         before_stat = REAL_DB.stat()

@@ -64,6 +64,7 @@ class EducationNormalizerTests(unittest.TestCase):
         self.assertEqual(normalize_education("硕士或博士").education_normalized, "硕士")
 
 
+@unittest.skipUnless(REAL_DB.is_file(), "需要本地真实岗位库 data/stage_e2_import_test.db")
 class EducationPersistenceAndAPITests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -121,6 +122,7 @@ class EducationPersistenceAndAPITests(unittest.TestCase):
             self.assertTrue(detail["extracted_education"] or detail["education"])
 
 
+@unittest.skipUnless(REAL_DB.is_file(), "需要本地真实岗位库 data/stage_e2_import_test.db")
 class SkillDemandOptimizationTests(unittest.TestCase):
     def test_f3_taxonomy_maps_to_three_display_groups(self) -> None:
         self.assertEqual(classify_career_skill("professional", "编程语言"), "professional")

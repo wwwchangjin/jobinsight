@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable, Literal
 
-from fastapi import FastAPI, Header, HTTPException, Query, Response
+from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from jobinsight.api.schemas import (
@@ -17,6 +17,7 @@ from jobinsight.api.schemas import (
     JobListResponse,
 )
 from jobinsight import career
+from jobinsight.career.store import Problem
 from jobinsight.insight import api as insights
 from jobinsight.insight.learning import resources, suggested_practice
 from jobinsight.insight import evidence
@@ -84,6 +85,25 @@ def create_app(
 
     workspace = career.install(application, database, planning_client_factory)
     insights.install(application, workspace, planning_client_factory)
+
+    def server_ai_advice_allowed(http_request: Request, authorization: str | None) -> bool:
+        host = (http_request.client.host if http_request.client else "") or ""
+        forwarded = (http_request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+        real_ip = (http_request.headers.get("x-real-ip") or "").strip()
+        local = {"127.0.0.1", "::1"}
+        if (
+            host in local | {"testserver"}
+            and forwarded in {"", *local}
+            and real_ip in {"", *local}
+        ):
+            return True
+        if authorization:
+            try:
+                workspace.owner(authorization)
+                return True
+            except Problem:
+                return False
+        return False
 
     @application.get("/api/health", response_model=HealthResponse)
     def health() -> dict:
@@ -193,7 +213,10 @@ def create_app(
 
     @application.post("/api/career/advice", response_model=CareerAdviceResponse)
     def career_advice(
-        request: CareerAdviceRequest, key: str | None = Header(None, alias="X-DeepSeek-API-Key")
+        http_request: Request,
+        request: CareerAdviceRequest,
+        key: str | None = Header(None, alias="X-DeepSeek-API-Key"),
+        authorization: str | None = Header(None),
     ) -> dict:
         try:
             analysis = career_service.analyze(request.occupation, request.user_skills)
@@ -238,6 +261,14 @@ def create_app(
             raise HTTPException(status_code=422, detail="请先从技能中移除联系方式、网址或密钥。") from None
         if key is not None and (not re.fullmatch(r"[!-~]{1,512}", key) or "=" in key):
             raise HTTPException(status_code=400, detail="个人密钥格式不正确，请只填密钥值。")
+        if key is None and not server_ai_advice_allowed(http_request, authorization):
+            data.update(
+                {
+                    "ai_advice_status": "unavailable",
+                    "ai_error": "公网环境下生成 AI 建议需要先登录，或在本页填写个人 DeepSeek 密钥。",
+                }
+            )
+            return {"success": True, "data": data}
         try:
             if key:
                 client = (

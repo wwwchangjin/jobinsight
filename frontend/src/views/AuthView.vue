@@ -27,7 +27,10 @@ async function submit() {
     const credentials = { email: email.value.trim(), password: password.value }
     if (register.value) await api.auth.register({ ...credentials, displayName: displayName.value.trim() })
     const session = await api.auth.login(credentials)
-    setToken(session.accessToken)
+    if (!setToken(session.accessToken)) {
+      error.value = '浏览器禁止了会话存储，无法保存登录状态。请允许站点存储后重试。'
+      return
+    }
     setSession(session.user)
     const dest = route.query.redirect
     await router.replace(typeof dest === 'string' && /^\/(?![\/\\])/.test(dest) && router.resolve(dest).matched.length

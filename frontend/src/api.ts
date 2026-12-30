@@ -225,6 +225,11 @@ export function apiError(error: unknown): string {
     no_evidence: '所选岗位缺少有效技能依据，请换一个岗位。',
     studio_busy: '已有采集实验在运行，请稍后重试。',
     studio_unavailable: '请检查本机回环网络与合成样本是否可用。',
+    agent_local_only: 'Agent 采集仅允许在运行服务的本机访问。',
+    agent_no_key: '未配置服务端 DeepSeek 密钥，可切换到规则实验。',
+    agent_no_batches: '当前没有可用的本地 BOSS 批次。',
+    agent_public_scope: '当前环境未开放公开首页采集，请使用本地导出或合成岗位。',
+    deepseek_api_key_required: '请在当前标签页填写并保存个人 DeepSeek 密钥。',
   }
   if (typeof code === 'string' && Object.hasOwn(messages, code)) return messages[code]
   if (code === 'ai_not_configured') return '尚未配置千问向量服务。档案仍可正常使用。'

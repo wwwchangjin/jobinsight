@@ -2,6 +2,7 @@
 
 import json
 import os
+from functools import lru_cache
 from pathlib import Path
 import re
 import subprocess
@@ -166,11 +167,11 @@ POSITIVE = re.compile(
 )
 
 
-def lexicon(jobs):
+@lru_cache(maxsize=8)
+def _build_lexicon(pairs):
     names, lookup = {}, {}
-    for j in jobs:
-        for skill in j["skills"]:
-            names.setdefault(skill["canonicalKey"], skill["name"])
+    for key, name in pairs:
+        names.setdefault(key, name)
     aliases = json.loads((PROJECT_ROOT / "config/skill_normalization.json").read_text(encoding="utf-8"))[
         "aliases"
     ]
@@ -198,6 +199,18 @@ def lexicon(jobs):
         end = r"(?![a-z0-9_+#])" if word[-1].isascii() else ""
         rules.append(start + re.escape(word).replace(r"\ ", r"\s*") + end)
     return names, lookup, re.compile("|".join(rules), re.I | re.ASCII)
+
+
+def lexicon(jobs):
+    pairs, seen = [], set()
+    for job in jobs:
+        for skill in job["skills"]:
+            key = skill["canonicalKey"]
+            if key not in seen:
+                seen.add(key)
+                pairs.append((key, skill["name"]))
+    names, lookup, pattern = _build_lexicon(tuple(pairs))
+    return dict(names), dict(lookup), pattern
 
 
 def experience_hint(text):

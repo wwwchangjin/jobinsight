@@ -70,6 +70,10 @@ class MetricUnitTests(unittest.TestCase):
         self.assertEqual(normalize_experience_label("实习生"), "在校/实习")
 
 
+@unittest.skipUnless(
+    (OUTPUT / "comparison_metrics.json").is_file(),
+    "需要本地报告 reports/stage_report1_comparison",
+)
 class PublishedOutputTests(unittest.TestCase):
     def test_independent_verifier_recomputes_frozen_outputs(self) -> None:
         result = verify(

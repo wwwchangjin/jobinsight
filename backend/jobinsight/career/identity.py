@@ -73,6 +73,23 @@ def public_user(row):
                 createdAt=row["created"], updatedAt=row["updated"])
 
 
+PRIVATE = re.compile(
+    r"(?i)https?://\S+|(?<![\w.+-])[\w.+-]{1,128}@[\w.-]{1,255}|(?<![a-z0-9])sk-[\w-]{6,}|"
+    r"(?<!\d)(?:\+?86[ -]?)?1[3-9]\d(?:[ -]?\d){8}(?!\d)|"
+    r"(?:bearer|password|api[_-]?key|token)\s*[:=]\s*[^\s,;]+"
+)
+
+
+def _redact(value):
+    if isinstance(value, str):
+        return PRIVATE.sub("〔已隐藏〕", value)
+    if isinstance(value, list):
+        return [_redact(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _redact(item) for key, item in value.items()}
+    return value
+
+
 def career_context(store, owner):
     account = store.account(owner)
     profile = json.loads(account["profile"])
@@ -80,7 +97,11 @@ def career_context(store, owner):
     items = store.page(owner, "experience", 30, 0)["items"]
     experiences = [{**{k: v for k, v in item.items() if k in Experience.model_fields},
                     "description": (item.get("description") or "")[:1200]} for item in items]
-    return dict(profile=profile, skills=json.loads(account["skills"]), experiences=experiences)
+    return dict(
+        profile=_redact(profile),
+        skills=_redact(json.loads(account["skills"])),
+        experiences=_redact(experiences),
+    )
 
 
 def options(store):

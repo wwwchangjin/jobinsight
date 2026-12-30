@@ -415,6 +415,10 @@ class StageE1PreflightTests(unittest.TestCase):
 
 
 class StageE1MigrationRehearsalTests(unittest.TestCase):
+    @unittest.skipUnless(
+        (ROOT / "data" / "jobinsight.db").is_file(),
+        "需要本地正式岗位库 data/jobinsight.db",
+    )
     def test_formal_database_migrates_only_in_temporary_copy(self) -> None:
         formal = ROOT / "data" / "jobinsight.db"
         before = (formal.stat().st_size, formal.stat().st_mtime_ns)
