@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { browserMode } from '../browserApi'
 import { api, apiError } from '../api'
 import type { AssessmentJob } from '../types'
 import { insight, jobLink, type Criterion, type JobCard, type PersonalTarget, type TargetHint } from '../insight'
@@ -112,6 +113,10 @@ function clear() {
 }
 async function parse(kind: string, file: Blob) {
   if (busy.value) return
+  if (browserMode && !['pdf', 'docx', 'txt', 'md'].includes(kind)) {
+    error.value = '浏览器版支持文字版 PDF、DOCX、TXT 和 MD。图片或扫描件请先转成文本。'
+    return
+  }
   if (!['pdf', 'docx', 'txt', 'md', 'jpg', 'jpeg', 'png', 'webp'].includes(kind)) {
     error.value = '请使用 PDF、DOCX、TXT、MD 或图片。旧版 DOC 可先另存为 DOCX。'
     return
@@ -370,7 +375,7 @@ onBeforeUnmount(() => {
             ref="fileInput"
             type="file"
             hidden
-            accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp"
+            :accept="browserMode ? '.pdf,.docx,.txt,.md' : '.pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp'"
             @change="upload(fileInput?.files)"
           />
           <button
@@ -384,8 +389,8 @@ onBeforeUnmount(() => {
           >
             <span class="drop-symbol"><Glyph name="upload" :size="29" /></span>
             <strong>将简历拖到这里，或<span>选择文件</span></strong>
-            <small>PDF、DOCX、TXT、MD、PNG、JPG、WebP</small>
-            <small>单份最多 8 MB · PDF 最多 8 页，其中扫描页不超过 4 页</small>
+            <small v-if="browserMode">文字版 PDF、DOCX、TXT、MD · 仅在浏览器内解析</small><small v-else>PDF、DOCX、TXT、MD、PNG、JPG、WebP</small>
+            <small>单份最多 8 MB · PDF 最多 8 页，{{ browserMode ? '不支持扫描件' : '其中扫描页不超过 4 页' }}</small>
           </button>
         </template>
         <div v-else class="paste-zone">
@@ -418,7 +423,7 @@ onBeforeUnmount(() => {
         <h2>你能控制留下哪些信息</h2>
         <p>文件交给当前部署的 JobInsight 服务，在内存中解析。原文件和全文不入库，也不发送给大模型。</p>
         <ul>
-          <li><b>可核对</b>每项技能标出首次出现的行号，支持删除、补录。图片和扫描页依赖服务器的 Windows OCR。</li>
+          <li><b>可核对</b>每项技能标出首次出现的行号，支持删除、补录。{{ browserMode ? '图片和扫描件请先转成文本。' : '图片和扫描页依赖服务器的 Windows OCR。' }}</li>
           <li><b>可追溯</b>只匹配有技能证据的岗位。当前可比较 {{ jobs.length || '—' }} 个岗位。</li>
           <li><b>可清除</b>可随时清除本次分析。登录后主动保存的评估会单独保留。</li>
         </ul>

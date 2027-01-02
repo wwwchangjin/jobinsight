@@ -4,12 +4,12 @@ import { fmt, pct } from '../research'
 import type { DistributionItem } from '../types'
 const props = defineProps<{ title: string; unit: string; values: DistributionItem[]; detail: string }>()
 const colors = [
-  '#108578',
-  '#6d94d3',
+  '#698f72',
+  '#f08452',
   '#f1aa61',
-  '#86c5ba',
-  '#8d83cb',
-  '#abd1ed',
+  '#b6c6ac',
+  '#4e6681',
+  '#ebc6a4',
   '#da877e',
   '#82939e',
   '#b3c78e',

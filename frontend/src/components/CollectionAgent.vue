@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { onMounted, ref, reactive, watch } from 'vue'
+import { requireAI } from '../aiSession'
+import { browserMode } from '../browserApi'
 import { apiError, client } from '../api'
 
 type Event = { id: number; group: number; records: number; clean: number; unseen: number; status: number }
 type Trace = { reason: string; tool: string; observations: Event[]; tokens: number }
 type Report = {
+  samples?: {id:string; title:string; agency:string; date:string}[]
   source: string
   snapshot: string | null
   audit?: { present: number; cities: number; categories: number } | null
@@ -26,14 +29,14 @@ type Report = {
 }
 const report = ref<Report>()
 const info = ref<{ configured: boolean; online: boolean; batches: number; latest?: Report }>()
-const form = reactive({ source: 'studio', goal: 'coverage', rounds: 4, budget: 10, scenario: 'normal' })
+const form = reactive({ source: browserMode ? 'snapshot' : 'studio', goal: 'coverage', rounds: 4, budget: 10, scenario: 'normal' })
 const busy = ref(false)
 const consent = ref(false)
 const error = ref('')
 watch(
   () => form.source,
   (v) => {
-    form.budget = v === 'public' ? 4 : 10
+    form.budget = v === 'public' || v === 'nyc' ? 4 : 10
     consent.value = false
   },
 )
@@ -44,6 +47,8 @@ watch(
   },
 )
 const sources: Record<string, string> = {
+  nyc: '纽约市政府开放招聘',
+  snapshot: '课堂岗位库',
   public: 'BOSS 公开首页',
   boss: 'BOSS 本地批次',
   studio: '合成 HTTP 数据',
@@ -79,6 +84,7 @@ onMounted(async () => {
 })
 async function run() {
   if (!consent.value || busy.value) return
+  if (browserMode && !requireAI()) return
   busy.value = true
   error.value = ''
   report.value = undefined
@@ -88,7 +94,7 @@ async function run() {
         '/studio/agent',
         { ...form, confirm: true, allowPublic: form.source === 'public' },
         {
-          headers: { 'X-JobInsight-Run': 'agent' },
+          headers: { 'X-JobInsight-Run': 'agent', ...(browserMode ? {'X-DeepSeek-API-Key':'browser'} : {}) },
           timeout: 235000,
         },
       )
@@ -112,16 +118,20 @@ async function run() {
         <label
           >采集来源<select class="ji-field" v-model="form.source">
             <option v-if="info?.online" value="public">BOSS 公开首页 · 在线</option>
-            <option value="boss" :disabled="!info?.batches">
+            <option v-if="browserMode" value="snapshot">课堂岗位库 · 分批核验</option>
+            <option v-if="browserMode" value="nyc">纽约市开放招聘 · 在线采集</option>
+            <option v-if="!browserMode" value="boss" :disabled="!info?.batches">
               BOSS 本地导出 · {{ info?.batches ?? 0 }} 批
             </option>
-            <option value="studio">合成岗位 · 本机 HTTP</option>
+            <option value="studio">合成岗位 · 采集回放</option>
           </select></label
         >
         <p v-if="form.source === 'public'">
           先核对 robots，再按预算访问首页和最多 3
           条公开详情。遇到重定向、验证或限流即停。仅在本机保存待审样本。
         </p>
+        <p v-else-if="form.source === 'nyc'">读取 <a href="https://data.cityofnewyork.us/d/kpav-sd4t" target="_blank" rel="noopener noreferrer">纽约市政府开放数据 ↗</a> 的机构统计，每个批次读取最多 10 条公开岗位。正文长度达到 100 个字符计为合格，仅本次展示。</p>
+        <p v-else-if="form.source === 'snapshot'">按职业方向分批检查已收录的真实岗位，统计去重和完整详情数量。</p>
         <p v-else>
           {{
             form.source === 'boss'
@@ -150,17 +160,17 @@ async function run() {
             v-model.number="form.rounds"
         /></label>
         <label
-          >工具预算 · {{ form.budget }} {{ form.source === 'boss' ? '批' : '次请求'
+          >工具预算 · {{ form.budget }} {{ ['boss','snapshot','nyc'].includes(form.source) ? '批' : '次请求'
           }}<input type="range" min="1" :max="form.source === 'public' ? 4 : 16" v-model.number="form.budget"
         /></label>
-        <p>每轮最多执行 4 个动作。仅向模型发送任务类型、匿名编号和汇总数字。结果写入临时库，不修改主库。</p>
-        <p v-if="info && !info.configured" class="ji-error">未配置服务端 DeepSeek 密钥。可切换到规则实验。</p>
+        <p>每轮最多执行 4 个动作。仅向模型发送任务类型、匿名编号和汇总数字。结果仅本次展示，不修改主库。</p>
+        <p v-if="!browserMode && info && !info.configured" class="ji-error">未配置服务端 DeepSeek 密钥。可切换到规则实验。</p>
         <label class="consent"
           ><input type="checkbox" v-model="consent" />同意{{
             form.source === 'public' ? '联网读取公开岗位和' : ''
           }}本次最多 {{ form.rounds }} 次付费模型调用</label
         >
-        <button class="ji-btn primary" :disabled="!info?.configured || !consent || busy" @click="run">
+        <button class="ji-btn primary" :disabled="(!browserMode && !info?.configured) || !consent || busy" @click="run">
           {{ busy ? '模型正在调度…' : '启动 Agent' }}
         </button>
       </fieldset>
@@ -201,10 +211,14 @@ async function run() {
         </div>
         <p>
           读取 {{ report.records }} 条列表，按岗位编号去重后剩 {{ report.unique }} 条。<span
-            v-if="report.source !== 'studio'"
+            v-if="['boss','public'].includes(report.source)"
             >采集时有 {{ report.unseen }} 条不在主库。</span
           >
         </p>
+        <details v-if="report.samples?.length" class="ji-details">
+          <summary>查看本次采集的 {{ report.samples.length }} 条公开岗位</summary>
+          <p v-for="(row,i) in report.samples" :key="i"><b>{{ row.title }}</b><br>{{ row.agency }} · {{ row.date }} · #{{row.id}}</p>
+        </details>
         <p v-if="report.audit?.present" class="audit">
           当前主库匹配到 <b>{{ report.audit.present }}</b> 个岗位编号，分布在
           {{ report.audit.cities }} 个城市、{{ report.audit.categories }} 个职业分类中。

@@ -230,7 +230,7 @@ function match(j: JobSummary) {
           >
             {{ skill }} <Glyph name="close" :size="14" />
           </button>
-          <label><input type="checkbox" v-model="fullOnly" @change="submitSearch" />仅看完整描述</label>
+          <label><input type="checkbox" v-model="fullOnly" @change="submitSearch" />{{ market?.datasets.includes('classroom_boss') ? '仅看有正文或摘要的岗位' : '仅看完整描述' }}</label>
           <label><input type="checkbox" v-model="assessable" @change="submitSearch" />仅可匹配</label>
           <label title="经验不限、在校或应届、1年以内，排除标注冲突"
             ><input type="checkbox" v-model="entry" @change="submitSearch" />应届友好</label

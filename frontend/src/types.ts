@@ -5,6 +5,7 @@ export interface DatasetMeta {
 }
 
 export interface Health extends DatasetMeta {
+  database?: string
   status: string
 }
 
@@ -31,6 +32,7 @@ export interface JobSummary {
 }
 
 export interface JobDetail extends JobSummary {
+  classroom_url?: string | null
   skill_evidence: (SkillRequirement & { mention: string; group: string })[]
   education_conflict: boolean
   experience_check?: { label: string; conflict: boolean; extracted: number | null }

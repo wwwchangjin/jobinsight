@@ -7,6 +7,7 @@ is involved. Demo construction and the interactive replay use the same pipeline.
 import csv
 import json
 import re
+import sys
 import threading
 from time import perf_counter
 from collections import Counter
@@ -111,33 +112,41 @@ def local_feed(scenario):
     listings, details = fixtures()
     attempts = Counter()
 
+    def respond(path):
+        attempts[path] += 1
+        if match := re.fullmatch(r"/jobs/([1-9]\d?)", path):
+            start = (int(match[1]) - 1) * PAGE_SIZE
+            return (
+                200,
+                {"items": listings[start : start + PAGE_SIZE], "more": start + PAGE_SIZE < len(listings)},
+            )
+        elif match := re.fullmatch(r"/detail/(S\d{2}-\d{2})", path):
+            code = match[1]
+            if (
+                scenario == "limited"
+                and sum(v for k, v in attempts.items() if k.startswith("/detail")) >= 4
+            ):
+                return (429, {})
+            elif scenario == "retry" and code == "S01-01" and attempts[path] == 1:
+                return (503, {})
+            elif code in details:
+                return (200, details[code])
+            else:
+                return (404, {})
+        else:
+            return (404, {})
+
+    # A browser worker has no loopback sockets. Use the same fixture responses.
+    if sys.platform == "emscripten":
+        yield respond
+        return
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
 
         def do_GET(self):
-            attempts[self.path] += 1
-            if match := re.fullmatch(r"/jobs/([1-9]\d?)", self.path):
-                start = (int(match[1]) - 1) * PAGE_SIZE
-                self.send_payload(
-                    200,
-                    {"items": listings[start : start + PAGE_SIZE], "more": start + PAGE_SIZE < len(listings)},
-                )
-            elif match := re.fullmatch(r"/detail/(S\d{2}-\d{2})", self.path):
-                code = match[1]
-                if (
-                    scenario == "limited"
-                    and sum(v for k, v in attempts.items() if k.startswith("/detail")) >= 4
-                ):
-                    self.send_payload(429, {})
-                elif scenario == "retry" and code == "S01-01" and attempts[self.path] == 1:
-                    self.send_payload(503, {})
-                elif code in details:
-                    self.send_payload(200, details[code])
-                else:
-                    self.send_payload(404, {})
-            else:
-                self.send_payload(404, {})
+            self.send_payload(*respond(self.path))
 
         def send_payload(self, status, obj):
             body = json.dumps(obj, ensure_ascii=False).encode()
@@ -158,6 +167,8 @@ def local_feed(scenario):
 
 
 def fetch(port, path):
+    if callable(port):
+        return port(path)
     client = HTTPConnection("127.0.0.1", port, timeout=3)
     try:
         client.request("GET", path)

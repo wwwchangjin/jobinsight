@@ -64,3 +64,8 @@ Thumbs.db
 # Private career data, also when using a custom catalog path
 *.career.db
 *.career.db-*
+
+# Cloudflare local state
+.wrangler/
+.dev.vars
+.dev.vars.*

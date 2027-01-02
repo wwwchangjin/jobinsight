@@ -31,7 +31,7 @@ RUN pip install --no-cache-dir --index-url "${PIP_INDEX_URL}" .
 
 COPY config ./config
 COPY data/synthetic ./data/synthetic
-COPY scripts/run_local.py scripts/serve_public.py ./scripts/
+COPY scripts/run_local.py scripts/serve_public.py scripts/classroom_access.py ./scripts/
 COPY --from=frontend /build/frontend/dist ./frontend/dist
 
 RUN chown -R jobinsight:jobinsight /app

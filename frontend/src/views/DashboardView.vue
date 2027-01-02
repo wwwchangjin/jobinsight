@@ -115,7 +115,7 @@ watch(
         <h1>岗位市场概览</h1>
         <p v-if="userDemo">当前为合成演示库，数据仅用于体验分析和匹配功能。</p>
         <p v-else-if="licensePending">基于已收录的招聘样本，来源许可待确认，仅供本地分析。</p>
-        <p v-else>探索不同职业的薪资分布、用人条件和技能需求。</p>
+        <p v-else>关注岗位需求、薪资分布和技能差距。</p>
       </div>
       <div class="ji-chips">
         <select
@@ -137,9 +137,7 @@ watch(
           <option value="">全部方向</option>
           <option v-for="item in full?.categories" :key="item.label">{{ item.label }}</option>
         </select>
-        <RouterLink to="/resume" class="ji-btn primary"
-          ><Glyph name="resume" :size="17" />匹配我的简历</RouterLink
-        >
+
       </div>
     </header>
     <div class="ji-error" v-if="error" role="alert">
@@ -151,15 +149,22 @@ watch(
         正在查看 {{ [city, group].filter(Boolean).join(' · ')
         }}<button class="ji-link" @click="change('', '')">重置筛选 <Glyph name="close" :size="14" /></button>
       </div>
-      <div class="metric-deck">
-        <RouterLink v-for="m in metrics" :key="m.name" class="ji-card metric" :to="m.to">
-          <div class="ji-row">
-            <span>{{ m.name }}</span
-            ><span class="ji-icon" :class="m.color"><Glyph :name="m.icon" :size="19" /></span>
-          </div>
-          <strong>{{ m.value }}</strong
-          ><small>{{ m.note }}</small>
-        </RouterLink>
+      <div class="market-hero">
+        <div class="hero-copy">
+          <span class="hero-label"><i></i> {{ city || '全部城市' }} · {{ group || '全部职业方向' }}</span>
+          <RouterLink class="hero-number" :to="metrics[0].to">{{metrics[0].value}} <span>个岗位</span></RouterLink>
+          <p>{{metrics[0].note}}</p>
+          <RouterLink class="hero-cta" to="/resume">匹配我的简历 <Glyph name="arrow" :size="16"/></RouterLink>
+        </div>
+        <div class="hero-deck">
+          <RouterLink v-for="(m,i) in metrics.slice(1)" :key="m.name" class="stat-tile" :to="m.to">
+            <span class="tile-index">0{{i+1}} <Glyph name="arrow" :size="17"/></span>
+            <Glyph :name="m.icon" :size="25" />
+            <span class="tile-name">{{m.name}}</span>
+            <strong>{{m.value}}</strong>
+            <small>{{m.note}}</small>
+          </RouterLink>
+        </div>
       </div>
       <div v-if="!scoped.total" class="ji-card ji-empty">
         当前范围没有岗位。<button class="ji-link" @click="change('', '')">清除筛选</button>
@@ -243,7 +248,7 @@ watch(
             <div class="chart-legend">
               <span>{{ group || '全部方向' }} · {{ scoped.assessable }} 个可评估岗位</span><span>岗位数</span>
             </div>
-            <div class="skill-board">
+            <div class="skill-board" :class="{soft:skillType==='soft'}">
               <RouterLink
                 v-for="(s, i) in top"
                 :key="s.key"

@@ -1,9 +1,4 @@
-"""Serve the synthetic-only demo build behind a tunnel or reverse proxy.
-
-Demo mode is always forced, server-side AI keys are removed and only a
-synthetic showcase database is accepted, so no private job data reaches the
-public listener.
-"""
+"""Serve the synthetic demo or a code-protected classroom export behind HTTPS."""
 
 from __future__ import annotations
 
@@ -52,7 +47,9 @@ def main() -> None:
         default=os.getenv("JOBINSIGHT_FORWARDED_ALLOW_IPS", "127.0.0.1"),
         help="可信代理地址，透传 X-Forwarded-* 的直连地址（逗号分隔）。",
     )
+    parser.add_argument("--classroom", action="store_true", help="Require a sanitized classroom export and an access code.")
     options = parser.parse_args()
+    code = os.environ.pop("JOBINSIGHT_CLASS_CODE", "")
 
     if not (FRONT / "index.html").is_file():
         raise SystemExit("请先在 frontend 目录运行 npm run build。")
@@ -77,7 +74,10 @@ def main() -> None:
     if not destination.is_absolute():
         destination = ROOT / destination
     destination = destination.resolve()
-    if not destination.exists():
+    if options.classroom:
+        import classroom_access
+        classroom_access.verify(destination)
+    elif not destination.exists():
         from jobinsight.insight.studio import build
 
         print(f"正在构建只含合成岗位的公开演示库：{destination}", flush=True)
@@ -85,19 +85,26 @@ def main() -> None:
 
     from run_local import site, verify_demo
 
-    verify_demo(destination)
+    if not options.classroom:
+        verify_demo(destination)
     os.environ["JOBINSIGHT_API_DB_PATH"] = str(destination)
 
     import uvicorn
     from jobinsight.api.app import app
 
+    application = site(app, allowed_hosts=allowed)
+    if options.classroom:
+        from starlette.middleware.trustedhost import TrustedHostMiddleware
+        classroom_access.protect(application, code)
+        application.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed)
     server = uvicorn.Server(
         uvicorn.Config(
-            site(app, allowed_hosts=allowed),
+            application,
             host=options.host,
             port=options.port,
             proxy_headers=True,
             forwarded_allow_ips=options.forwarded_allow_ips,
+            limit_concurrency=32 if options.classroom else None,
             access_log=os.getenv("JOBINSIGHT_ACCESS_LOG") == "1",
             log_level="info",
         )

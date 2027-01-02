@@ -53,7 +53,8 @@ class JobDataService:
                    quality_status, original_skill, normalization_reason
             FROM normalized_skills
             WHERE ((source='boss_zhipin' AND prompt_version='stage_f2_real_v2')
-                OR (source='studio_synthetic' AND prompt_version='studio_rules_v1'))
+                OR (source='studio_synthetic' AND prompt_version='studio_rules_v1')
+                OR (source='beijing_open_20251201' AND prompt_version='classroom_rules_v1'))
               AND normalization_version=? AND job_id IN ({placeholders})
             ORDER BY job_id, quality_status, normalized_skill
             """,
@@ -156,6 +157,7 @@ class JobDataService:
                        j.experience, cj.cleaned_jd, j.detail_status,
                        j.job_description AS original_job_description,
                        j.quality_status, ds.dataset_type,
+                       CASE WHEN ds.dataset_type='classroom_boss' THEN j.source_url END AS classroom_url,
                        e.model_requested, e.model_response, e.status AS extraction_status,
                        e.education AS extracted_education, e.experience_years_min,
                        ne.education_normalized,
@@ -263,7 +265,7 @@ class JobDataService:
                 JOIN jobs AS j ON j.source=ns.source AND j.job_id=ns.job_id
                 JOIN data_sources AS ds ON ds.name=ns.source
                 WHERE ds.display_allowed=1 AND ns.normalization_version=?
-                  AND ns.prompt_version IN ('stage_f2_real_v2','studio_rules_v1')
+                  AND ns.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','classroom_rules_v1')
                   AND ns.quality_status='accepted'
                   AND (? IS NULL OR j.occupation_category=?)
                   AND (? IS NULL OR ns.skill_type=?)
@@ -277,7 +279,7 @@ class JobDataService:
                 SELECT COUNT(DISTINCT j.id) FROM job_extractions AS e
                 JOIN jobs AS j ON j.source=e.source AND j.job_id=e.job_id
                 JOIN data_sources AS ds ON ds.name=e.source
-                WHERE ds.display_allowed=1 AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','stage_c_demo_v1')
+                WHERE ds.display_allowed=1 AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','classroom_rules_v1','stage_c_demo_v1')
                   AND e.status='success' AND (? IS NULL OR j.occupation_category=?)
                 """, (occupation, occupation),
             ).fetchone()[0])
@@ -355,7 +357,7 @@ class JobDataService:
                 FROM job_extractions AS e
                 JOIN jobs AS j ON j.source=e.source AND j.job_id=e.job_id
                 JOIN data_sources AS ds ON ds.name=e.source
-                WHERE ds.display_allowed=1 AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','stage_c_demo_v1')
+                WHERE ds.display_allowed=1 AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','classroom_rules_v1','stage_c_demo_v1')
                   AND e.status='success' AND (? IS NULL OR j.occupation_category=?)
                 """,
                 (occupation, occupation),
@@ -385,7 +387,7 @@ class JobDataService:
                            THEN j.source || ':' || j.job_id END) AS normalized_jobs
                 FROM jobs AS j JOIN data_sources AS ds ON ds.name=j.source
                 LEFT JOIN job_extractions AS e ON e.source=j.source AND e.job_id=j.job_id
-                  AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','stage_c_demo_v1') AND e.status='success'
+                  AND e.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','classroom_rules_v1','stage_c_demo_v1') AND e.status='success'
                 WHERE ds.display_allowed=1
                 """
             ).fetchone()

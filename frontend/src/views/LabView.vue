@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { browserMode } from '../browserApi'
 import { computed, reactive, ref } from 'vue'
 import { apiError } from '../api'
 import { research, type Replay, type Options, type Strategy, type Stage, type Scenario } from '../research'
@@ -76,7 +77,8 @@ async function run() {
     <header class="ji-heading">
       <div>
         <h1>采集实验室</h1>
-        <p>比较采集策略，或观察大模型如何根据每轮结果选择下一批任务。</p>
+        <p v-if="browserMode">对比规则策略，或让 DeepSeek 在限定预算内调度岗位采集。</p>
+        <p v-else>比较采集策略，或观察大模型如何根据每轮结果选择下一批任务。</p>
       </div>
       <RouterLink class="ji-btn" to="/quality">查看主库质量 <Glyph name="arrow" :size="15" /></RouterLink>
     </header>

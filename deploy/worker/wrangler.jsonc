@@ -1,0 +1,10 @@
+{
+  "name": "jobinsight-class-ai",
+  "main": "index.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name":"QUOTA", "class_name":"Quota" }] },
+  "migrations": [{ "tag":"v1", "new_sqlite_classes":["Quota"] }]
+}

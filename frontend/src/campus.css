@@ -1,0 +1,88 @@
+:root {
+  --ink:#17243d; --muted:#647389; --teal:#476f53; --mint:#e4eee3;
+  --line:#e5e2db; --surface:#f4f1eb; --accent:#c6552c; --green:#567a5d;
+  --nav-width:218px; --blue:#49647a;
+}
+.shell .sidebar{background:#fff}
+.shell .ji-brand{color:#17243d;letter-spacing:-.7px;height:82px}
+.shell nav.ji-nav h2 {color:#758399;font-size:12px}
+.shell nav.ji-nav a{color:#566477;border-radius:13px;padding:12px 15px;margin-bottom:5px}
+.shell nav.ji-nav a:hover{background:#f4f1eb;color:#18273e}
+.shell nav.ji-nav a.current{background:#17243d;color:white}
+.shell nav.ji-nav a.current:after{background:#f48451;width:6px;height:6px}
+.shell .ji-top{height:73px;background:#f4f1ebf5;border:0;backdrop-filter:blur(12px)}
+.shell .ji-crumb{display:none}
+.shell .nav-search{display:flex;gap:12px;align-items:center;color:#7c8290;min-width:0}
+.nav-search input{border:0;background:transparent;min-width:0;padding:9px 0;color:#17243d;font-size:14px;width:clamp(170px,23vw,380px)}
+.shell .ji-account{gap:15px}
+.shell .ji-account .ji-btn{border-radius:24px;padding:9px 18px}
+.shell .ji-btn.primary,.shell .planning-button.filled{background:#17243d;border-color:#17243d;color:white}
+.shell .ji-btn.primary:hover,.shell .planning-button.filled:hover{background:#304762}
+.shell .page{padding-top:16px}
+.shell .ji-heading h1,.shell .page-heading h1{color:#17243d;letter-spacing:-.6px;font-size:26px}
+.shell .ji-card,.shell .panel{border-radius:19px;border:1px solid #e5e2db;box-shadow:0 5px 14px #38334d04}
+.shell .ji-field{border-color:#e0ddd5;border-radius:11px}
+.shell .ji-tabs {background:#eeeae3;border-radius:12px}
+.shell .ji-tabs button.active{color:#17243d}
+.market-hero{display:grid;position:relative;grid-template-columns:32% minmax(0,1fr);align-items:center;gap:24px;padding:22px 0 22px 3.8%;margin-bottom:26px;isolation:isolate}
+.market-hero:before{content:'';background:#17243d;position:absolute;inset:0 5% 0 0;z-index:-1;border-radius:25px}
+.hero-copy{color:white;padding:6px 0;line-height:1.4}
+.hero-label{display:flex;align-items:center;gap:9px;color:#dce5ee;font-size:13px}
+.hero-label i{background:#f48451;width:7px;height:7px;border-radius:50%}
+.hero-copy .hero-number{display:block;color:white;font-size:clamp(37px,3.6vw,54px);font-weight:650;letter-spacing:-1.6px;margin:11px 0 0}
+.hero-number span{font-size:18px;letter-spacing:0;font-weight:500}
+.hero-copy p{margin:1px 0 23px;color:#d0d9e3;font-size:13px}
+.hero-copy .hero-cta{display:inline-flex;align-items:center;gap:16px;font-size:13px;padding:11px 17px;background:white;color:#17243d;border-radius:24px;font-weight:600}
+.hero-copy .hero-cta:hover{background:#ffe1cb}
+.hero-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.3vw,20px)}
+.hero-deck .stat-tile{display:flex;flex-direction:column;color:#16253b;background:#ffa47b;border-radius:20px;min-width:0;min-height:203px;padding:18px clamp(13px,1.5vw,24px);transition:transform .18s;box-shadow:0 7px 12px #1412300b}
+.hero-deck .stat-tile:hover{transform:translateY(-4px)}
+.stat-tile:nth-child(2){background:#f5ead9}
+.stat-tile:nth-child(3){background:#b4cfb6}
+.tile-index{display:flex;justify-content:space-between;font-size:13px;align-items:center;margin-bottom:26px;font-weight:600}
+.tile-index svg{transform:rotate(-45deg)}
+.tile-name{font-size:14px;margin-top:8px;font-weight:600}
+.stat-tile strong{font-size:clamp(23px,2vw,32px);letter-spacing:-.5px;margin:3px 0 5px}
+.stat-tile small{color:#344055;font-size:12px;line-height:1.5}
+.shell .dashboard .salary-chart .salary-range,.shell .dashboard .chart-legend .range-line,.shell .dashboard .bars i{background:#b6d0b6}
+.shell .dashboard .salary-chart .salary-dot,.shell .dashboard .bars i+i,.shell .dashboard .chart-legend .range-line.focus,.shell .dashboard .chart-legend .median-dot{background:#567a5d;box-shadow:0 0 0 1px #567a5d}
+.shell .dashboard .skill-board a div i{background:#f18450}
+.shell .dashboard .skill-board.soft a div i{background:#698f72}
+.shell .dashboard .skill-board a>span{background:#f7ede5;color:#ac4920;border-radius:5px}
+.shell .dashboard .skill-board.soft a>span{background:#e6efe5;color:#476a4a}
+.shell .ji-card,.shell .panel,.shell .sidebar{background:#fffdfa}
+.shell .ji-tabs button.active{background:#fffdfa}
+.shell .ji-account .health-light{color:#587e61}
+.shell .ji-account .health-light i{background:#68936f;box-shadow:0 0 0 3px #e2ecdf}
+.dashboard .chart-pair h2{color:#272541;font-weight:650}
+@media(max-width:1100px){.market-hero{grid-template-columns:27% minmax(0,1fr);gap:15px}.hero-deck{gap:10px}.hero-number span{font-size:15px}.stat-tile small{font-size:11px}}
+@media(max-width:960px){.shell .ji-crumb{display:flex}.shell .nav-search{display:none}.shell .ji-top{height:62px}.shell .ji-account{gap:10px}}
+@media(max-width:760px){
+.market-hero{grid-template-columns:1fr;padding:22px 14px 0;gap:21px}
+.market-hero:before{inset:0 0 12%}
+.hero-copy{position:relative;padding:0 6px}
+.hero-copy .hero-number{margin-top:4px}
+.hero-copy p{margin:0}
+.hero-cta{position:absolute;right:4px;bottom:12px}
+.stat-tile .tile-index{margin-bottom:15px}
+.hero-deck .stat-tile{min-height:150px;padding:13px 11px;border-radius:14px}
+.tile-name{font-size:13px}
+.hero-deck .stat-tile strong{font-size:clamp(17px,4.5vw,23px)}
+.shell .ji-crumb span,.shell .ji-crumb>svg,.shell .health-light{display:none}
+.shell .ji-heading h1{font-size:23px}
+}
+@media(max-width:490px){
+.shell .ji-top{padding:0 14px;gap:6px}
+.shell .ji-crumb{gap:6px}
+.shell .ji-account{gap:8px}
+.shell .ji-account .ji-btn{padding:7px 12px}
+.shell .ji-account .name-link{max-width:4em}
+.market-hero{padding:19px 9px 0}
+.hero-deck{gap:6px}
+.hero-copy .hero-cta{gap:5px;padding:10px 12px;font-size:12px}
+.hero-deck .stat-tile{padding:13px 8px;min-height:130px}
+.stat-tile .tile-index{margin-bottom:11px;font-size:11px}
+.stat-tile>svg{display:none}
+.stat-tile small{font-size:10px}
+.hero-copy .hero-number{font-size:32px}
+}

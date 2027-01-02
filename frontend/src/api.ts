@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { browserAdapter, browserMode } from './browserApi'
 import type {
   Demand,
   AssessmentJob,
@@ -33,6 +34,7 @@ import { clearToken, getToken } from './tokenStorage'
 const planningTimeoutMs = 95000
 export const client = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  ...(browserMode ? { adapter: browserAdapter, baseURL: '/api' } : {}),
   timeout: 12000,
 })
 
@@ -203,6 +205,21 @@ export function apiError(error: unknown): string {
   if (!axios.isAxiosError(error)) return '操作失败，请稍后重试。'
   const code = error.response?.data?.error
   const messages: Record<string, string> = {
+    ai_api_key: '请先在右上角的 AI 设置中填写自己的 DeepSeek 密钥。',
+    ai_provider_401: 'DeepSeek 未接受该密钥，请在 AI 设置中重新填写。',
+    ai_provider_402: 'DeepSeek 账户余额不足，请检查个人账户。',
+    ai_provider_429: 'DeepSeek 请求繁忙，请稍后再试。',
+    ai_private_data: '请先移除输入中的联系方式或密钥。',
+    ai_network: '暂时无法连接 AI 服务，本地分析仍可使用。',
+    ai_feed: '暂时无法读取公开招聘数据，请稍后重试或切换到课堂岗位库。',
+    ai_provider_response: '模型返回格式异常，请调整输入再试。',
+    ai_size: '输入过长，请精简后再试。',
+    ai_quota_keyMinute: '本密钥每分钟可用 6 次，请下一分钟再试。',
+    ai_quota_keyDay: '本密钥今日 60 次额度已用完。',
+    ai_quota_ipMinute: '当前网络请求过于频繁，请下一分钟再试。',
+    ai_quota_ipDay: '当前网络的每日额度已用完。',
+    ai_quota_siteDay: '本站今日 AI 额度已用完。',
+    ai_quota_siteMonth: '本站本月 AI 额度已用完。',
     table_too_large: '岗位表最大 512 KB，可以拆成多个小文件。',
     table_rows: '一次最多导入 100 条岗位，请缩小范围再试。',
     table_header: '未找到岗位名称与岗位要求，或表头重复。可以下载模板核对。',

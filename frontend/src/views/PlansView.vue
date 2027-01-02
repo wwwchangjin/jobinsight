@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { requireAI } from '../aiSession'
+import { browserMode } from '../browserApi'
 import { insight } from '../insight'
 import RemoveRecord from '../components/RemoveRecord.vue'
 import ResourceLinks from '../components/ResourceLinks.vue'
@@ -197,7 +199,8 @@ async function loadAssessment(id: string) {
 async function createPlan(local = false) {
   const input = assessment.value
   if (!input || creating.value) return
-  const apiKey = savedApiKey.value
+  if (browserMode && !local && !requireAI()) return
+  const apiKey = browserMode ? 'browser' : savedApiKey.value
   if (!local && !apiKey) {
     createError.value = '请展开上方的密钥设置，保存个人 DeepSeek 密钥。'
     return
@@ -264,7 +267,8 @@ function closeRevision() {
 async function submitRevision() {
   const current = plan.value
   if (!current || revising.value) return
-  const apiKey = savedApiKey.value
+  if (browserMode && !requireAI()) return
+  const apiKey = browserMode ? 'browser' : savedApiKey.value
   if (!apiKey) {
     revisionError.value = '请先在页面顶部保存 DeepSeek 密钥。'
     return
@@ -321,7 +325,7 @@ watch(assessmentId, loadAssessment, { immediate: true })
       </div>
     </header>
 
-    <details class="panel planning-panel api-key-panel">
+    <details v-if="!browserMode" class="panel planning-panel api-key-panel">
       <summary>可选 · DeepSeek 密钥与数据使用说明{{ savedApiKey ? '（已设置）' : '' }}</summary>
       <p class="muted key-privacy-note">
         密钥在当前标签页按账号保存，本站脚本可读取。生成和修改计划时会交给后端调用 DeepSeek，可能产生费用。
@@ -371,7 +375,8 @@ watch(assessmentId, loadAssessment, { immediate: true })
     >
       <div>
         <h2>生成学习计划</h2>
-        <p v-if="assessment?.targetJob.source === 'personal_target'" class="muted">
+        <p v-if="browserMode" class="muted">本地计划免费。AI 生成和修订会发送技能清单、计划和修改意见，按个人密钥计费。关闭标签页后记录清除。</p>
+        <p v-else-if="assessment?.targetJob.source === 'personal_target'" class="muted">
           自定义岗位只在本地制定计划。岗位正文和简历原件不会写入计划，也不会发送给模型。
         </p>
         <p v-else class="muted">

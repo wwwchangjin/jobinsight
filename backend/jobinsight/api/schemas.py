@@ -46,6 +46,7 @@ class JobListResponse(BaseModel):
 
 
 class JobDetailResponse(BaseModel):
+    classroom_url: str | None = None
     experience_check: dict[str, Any] | None = None
     education_conflict: bool = False
     skill_evidence: list[dict[str, Any]] = Field(default_factory=list)

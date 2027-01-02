@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { requireAI } from '../aiSession'
+import { browserMode } from '../browserApi'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { apiError } from '../api'
@@ -51,7 +53,8 @@ async function ask(example?: string) {
   busy.value = true
   error.value = ''
   try {
-    const key = useAI.value ? getPlanningKey(authState.user?.id ?? '') : ''
+    if (browserMode && useAI.value && !requireAI()) return
+    const key = useAI.value ? browserMode ? 'browser' : getPlanningKey(authState.user?.id ?? '') : ''
     if (useAI.value && !key) {
       error.value = '请登录并在学习计划中设置个人 DeepSeek 密钥，或取消勾选后使用本地问答。'
       return
@@ -61,6 +64,13 @@ async function ask(example?: string) {
     selected.value = 0
     draft.value = ''
   } catch (e) {
+    if (browserMode && useAI.value) {
+      try {
+        const answer = await insight.ask(question, occupation.value || undefined, city.value || undefined)
+        past.value = [{ question, answer, occupation: occupation.value, city: city.value }, ...past.value].slice(0, 8)
+        selected.value = 0
+      } catch { /* Show the original error. */ }
+    }
     error.value = apiError(e)
   } finally {
     busy.value = false
@@ -139,9 +149,10 @@ onMounted(async () => {
             </button>
           </div>
           <label class="ai-option"
-            ><input v-model="useAI" type="checkbox" :disabled="busy" />请 DeepSeek 从岗位原文中精选证据</label
+            ><input v-model="useAI" type="checkbox" :disabled="busy" />{{ browserMode ? '用 DeepSeek 解读统计结果' : '请 DeepSeek 从岗位原文中精选证据' }}</label
           >
-          <p v-if="useAI" class="ji-note">
+          <p v-if="useAI && browserMode" class="ji-note">发送问题、筛选条件和统计数字，按个人密钥计费。请勿填写个人信息。</p>
+          <p v-else-if="useAI" class="ji-note">
             会向 DeepSeek 发送问题、本地统计和获许可的岗位片段，使用<RouterLink class="ji-link" to="/career-plans"
               >学习计划</RouterLink
             >里设置的个人密钥，可能产生费用。请勿填写个人信息。
@@ -161,6 +172,7 @@ onMounted(async () => {
             </div>
             <h2>{{ entry.question }}</h2>
             <p class="answer-body">{{ result.answer }}</p>
+            <div v-if="result.aiSummary" class="ji-hint"><b>DeepSeek 解读</b><p>{{ result.aiSummary }}</p></div>
             <div class="answer-bars" v-if="result.points.length">
               <div v-for="point in result.points" :key="point.label">
                 <span>{{ point.label }}</span>

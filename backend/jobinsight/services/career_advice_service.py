@@ -156,7 +156,7 @@ class CareerAdviceService:
                 WHERE ds.display_allowed=1 AND j.occupation_category=? AND j.detail_status='full_jd'
                   AND ns.extraction_id=e.id AND ns.prompt_version=e.prompt_version AND e.job_db_id=j.id
                   AND ns.normalization_version='stage_f3_rules_v1'
-                  AND ns.prompt_version IN ('stage_f2_real_v2','studio_rules_v1')
+                  AND ns.prompt_version IN ('stage_f2_real_v2','studio_rules_v1','classroom_rules_v1')
                   AND (
                     ns.quality_status='accepted'
                     OR (ns.quality_status='needs_review' AND ns.skill_category='其他待分类')
@@ -209,7 +209,7 @@ class CareerAdviceService:
             normalized_job_skills = normalized_by_job.get((row["source"], row["job_id"]))
             use_f3_boundary = (
                 row["source"] in {"boss_zhipin", "studio_synthetic"}
-                or row["prompt_version"] in {"stage_f2_real_v2", "studio_rules_v1"}
+                or row["prompt_version"] in {"stage_f2_real_v2", "studio_rules_v1", "classroom_rules_v1"}
             )
             sources = (
                 (normalized_job_skills or [])

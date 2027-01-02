@@ -53,7 +53,9 @@ def catalog_jobs(catalog, job_id=None, source=None, *, include_mentions=False):
                 AND n.source=j.source AND n.job_id=j.job_id AND e.job_db_id=j.id
                 AND n.prompt_version=e.prompt_version
                 AND (n.prompt_version='stage_f2_real_v2' OR
-                     (n.prompt_version='studio_rules_v1' AND ds.dataset_type='synthetic_demo'))
+                     (n.prompt_version='studio_rules_v1' AND ds.dataset_type='synthetic_demo') OR
+                     (n.prompt_version='classroom_rules_v1' AND j.source='beijing_open_20251201'
+                      AND ds.dataset_type='historical_open_data'))
                 AND n.normalization_version=? AND n.quality_status='accepted'
             WHERE ds.display_allowed=1 AND (? IS NULL OR j.job_id=?)
                 AND (? IS NULL OR j.source=?) ORDER BY j.id,n.id

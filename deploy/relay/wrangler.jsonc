@@ -1,0 +1,6 @@
+{
+ "name":"jobinsight-ai-entry",
+ "compatibility_date":"2026-06-01",
+ "pages_build_output_dir":"site",
+ "services":[{"binding":"AI_WORKER","service":"jobinsight-class-ai"}]
+}

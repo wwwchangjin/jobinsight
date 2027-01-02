@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { requireAI } from '../aiSession'
+import { browserMode } from '../browserApi'
 import { useRoute } from 'vue-router'
 import { resume } from '../resumeSession'
 import { apiError, api } from '../api'
@@ -149,7 +151,8 @@ async function analyze(generateAI: boolean) {
     error.value = '请保留最多 20 项技能，每项不超过 60 个字符。'
     return
   }
-  let key = ''
+  if (browserMode && generateAI && !requireAI()) return
+  let key = browserMode && generateAI ? 'browser' : ''
   if (generateAI && useOwnKey.value) {
     key = useSaved.value ? getPlanningKey(authState.user?.id ?? '') : personalKey.value.trim()
     if (!/^[!-~]{1,512}$/.test(key) || key.includes('=')) {
@@ -165,7 +168,7 @@ async function analyze(generateAI: boolean) {
   submitting.value = true
   const payload = { occupation: occupation.value, user_skills: skills.value, generate_ai_advice: false }
   try {
-    if (generateAI && !result.value) {
+    if (generateAI && (browserMode || !result.value)) {
       const preliminary = await api.careerAdvice(payload)
       result.value = preliminary.data
     }
@@ -176,7 +179,7 @@ async function analyze(generateAI: boolean) {
     datasetType.value = response.data.dataset_type
     isDemo.value = response.data.is_demo
   } catch (reason) {
-    error.value = errorMessage(reason)
+    error.value = browserMode ? apiError(reason) : errorMessage(reason)
   } finally {
     submitting.value = false
   }
@@ -233,7 +236,7 @@ async function analyze(generateAI: boolean) {
         ></textarea>
         <small>{{ importNote }} 最多 20 项，每项不超过 60 个字符。</small>
       </label>
-      <div class="key-choice">
+      <div v-if="!browserMode" class="key-choice">
         <label
           ><input type="checkbox" v-model="useOwnKey" :disabled="submitting" /> 本次 AI 建议使用个人 DeepSeek
           密钥</label
@@ -258,7 +261,8 @@ async function analyze(generateAI: boolean) {
         </div>
       </div>
       <div class="career-actions">
-        <span class="advice-privacy"
+        <span v-if="browserMode" class="advice-privacy">AI 建议会发送职业、技能差距和样本量，按个人密钥计费。</span>
+        <span v-else class="advice-privacy"
           >本地分析不调用模型。AI 建议会将职业、输入技能和岗位统计发送至 DeepSeek，可能产生费用。{{
             useOwnKey ? '' : '默认使用服务端配置。'
           }}</span

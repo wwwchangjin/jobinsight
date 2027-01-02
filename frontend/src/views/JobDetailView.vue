@@ -102,9 +102,9 @@ watch(
         <div class="ji-stack">
           <article class="ji-card">
             <div class="ji-row">
-              <h2>岗位原文</h2>
+              <h2>{{ job.classroom_url ? '课堂岗位摘要' : '岗位原文' }}</h2>
               <span class="ji-pill neutral">{{
-                job.description_source === 'f1_cleaned'
+                job.classroom_url ? 'BOSS 直聘 · 仅供课堂' : job.description_source === 'f1_cleaned'
                   ? '已清洗和脱敏'
                   : job.description_source === 'synthetic_fixture'
                     ? '合成样本'
@@ -115,6 +115,7 @@ watch(
               {{ parts.before }}<mark ref="highlight" v-if="parts.hit">{{ parts.hit }}</mark
               >{{ parts.after }}
             </div>
+            <p v-else-if="job.classroom_url" class="ji-note">这条岗位只收录了列表信息，可到原站查看职位状态。</p>
             <p v-else class="ji-note">当前记录没有通过清洗的岗位正文。未提取到技能并不说明岗位没有要求。</p>
             <button v-if="focus" @click="selected = ''" class="ji-link">
               清除高亮 <Glyph name="close" :size="14" />
@@ -122,7 +123,11 @@ watch(
           </article>
           <article class="ji-card">
             <h2>数据来源</h2>
-            <p v-if="job.source === 'beijing_open_20251201'">
+            <p v-if="job.classroom_url">
+              <a class="ji-link" :href="job.classroom_url" target="_blank" rel="noopener noreferrer">在 BOSS 直聘查看原岗位 ↗</a>
+              <br />摘要根据已收录字段整理，原岗位可能已下线或需要登录。
+            </p>
+            <p v-else-if="job.source === 'beijing_open_20251201'">
               <a class="ji-link" href="https://data.beijing.gov.cn/zyml/ajg/srlsbj/466e22a6b0314b4298864dcfb1a50803.htm"
                 target="_blank" rel="noopener noreferrer">北京市公共数据开放平台 · 单位招聘岗位信息</a>
               <br />2025-12-01 快照，正文取自公开的“岗位要求”字段。

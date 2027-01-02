@@ -80,7 +80,7 @@ npm.cmd --prefix frontend run test:unit
 
 ## 公网演示部署
 
-公网入口只使用合成演示库并强制演示模式：不读取 `.env`、移除服务端模型密钥、禁用真实来源采集 Agent，启动前用 `verify_demo` 校验数据库只含 `studio_synthetic`。
+默认公网入口只使用合成演示库并强制演示模式：不读取 `.env`、移除服务端模型密钥、禁用真实来源采集 Agent，启动前用 `verify_demo` 校验数据库只含 `studio_synthetic`。
 
 ```powershell
 npm.cmd --prefix frontend run build
@@ -95,6 +95,41 @@ $env:PORT = "8787"
 - 放在 Nginx/Caddy 后请终止 HTTPS 并转发到本机端口；也可用隧道临时公开，例如 `cloudflared tunnel --url http://127.0.0.1:8787` 或 `npx tunnelmole 8787`，再把分配的域名加入 `JOBINSIGHT_ALLOWED_HOSTS`（免费隧道可能有速率限制或提示页，长期部署建议使用有账号的固定隧道或容器/云主机）。
 - 公开演示库旁会生成 `data/public-showcase.db.career.db` 保存访问者账号、会话、评估和计划。重置演示时停止服务并删除这两个数据库文件后重新启动即可。
 - 前端独立部署时可用 `JOBINSIGHT_CORS_ORIGINS` 以逗号分隔追加允许的跨域来源；同源单进程部署无需配置。
+
+### 仅限课堂的真实数据演示
+
+本机可用 `scripts/build_classroom.py` 将两个来源投影至全新的 `classroom.db`。BOSS 直聘仅展示结构化字段、技能摘要与原站链接。2025 年北京招聘文本来自[北京市公共数据开放平台](https://data.beijing.gov.cn/zyml/ajg/srlsbj/466e22a6b0314b4298864dcfb1a50803.htm)，本地词典按原文提取技能。课堂库不复制原始采集文件、账号库或采集日志。BOSS 的授权状态仍为待确认，仅限课程交流，勿公开分发。
+
+```powershell
+.\.venv\Scripts\python.exe scripts\build_classroom.py data\stage_e2_import_test.db data\classroom.db
+$env:JOBINSIGHT_CLASS_CODE = [Guid]::NewGuid().ToString("N").Substring(0,16)
+Write-Host "课堂访问码 $env:JOBINSIGHT_CLASS_CODE"
+.\.venv\Scripts\python.exe scripts\serve_public.py --classroom --database data/classroom.db --host 127.0.0.1 --port 8787 --allowed-hosts 127.0.0.1,localhost
+```
+
+将 HTTPS 反向代理的上游 Host 设为 `127.0.0.1:8787`，或把分配的域名加到允许列表。访问码通过 HTTPS 表单提交，浏览器只保留会话 Cookie。不要提交数据库、访问码或隧道日志。课堂演示只用示例简历和测试账号，课堂模式禁用真实采集和个人模型密钥。结束时先关闭隧道，再停止演示服务。
+
+### GitHub Pages 浏览器版
+
+[课堂入口](https://wwwchangjin.github.io/jobinsight/) 由独立的 `gh-pages` 分支发布。在独立 Web Worker 中用 Pyodide 运行 FastAPI 和 SQLite，岗位查询、技能分析、问答、简历匹配与本地计划均在当前设备完成。首次访问加载约 20 MB。仅支持文字版 PDF、DOCX、TXT 和 MD。测试账号与计划在当前标签页的会话存储中保留，关闭标签页后可能丢失。默认使用本地分析，浏览器版不支持系统 OCR。选择 AI 时，在右上角「AI 设置」中输入个人 DeepSeek 密钥。密钥只保留在页面内存，刷新、清除或退出后需重新输入。Worker 转发模型请求，不将密钥写入数据库。外部模型只接收当前功能需要的输入，包括问题与统计、技能清单、计划和调整意见或匿名采集状态。不要填写个人资料。采集实验室支持课堂样本分批核验、合成回放和[纽约市政府招聘开放数据](https://data.cityofnewyork.us/d/kpav-sd4t)实时采集，采集结果不合并进主库。
+
+Cloudflare 部署使用 `deploy/worker/wrangler.jsonc` 和 `deploy/relay/wrangler.jsonc`。在对应目录分别运行 `wrangler deploy` 和 `wrangler pages deploy site --branch main`。Pages Functions 使用服务绑定将请求传给同一个 Worker。Worker 固定请求 DeepSeek Flash，仅允许指定的任务、响应格式和输出长度。SQLite Durable Object 只记录散列标识、次数及过期时间。每密钥每分钟 6 次、每天 60 次，每 IP 每分钟 18 次、每天 180 次，全站每天 500 次、每月 5000 次。按北京时间自然分钟、日、月重置。请求在转发前计数，失败也占用额度。Agent 单次任务最多 4 轮。次数限制不等同于金额限制。可用 Node 24 运行 `node --test deploy/worker/limits.test.mjs` 验证。
+
+发布前使用上面的流程生成独立课堂库。将随机访问码单独保存到仓库外的 UTF-8 文件。浏览器端通过 PBKDF2 和 AES-GCM 解密快照。静态站点无法限制离线尝试或撤回已下载的旧版本，只应使用可供课堂共享的脱敏样本，禁止加入个人资料。依赖 Python 3.11、Node、Git 和 Python 的 `cryptography` 包。以下示例使用仓库外的专用工作目录，首次构建需要联网。
+
+```powershell
+$work = Join-Path $env:TEMP "jobinsight-build"
+$site = Join-Path $work "pages"
+python deploy/browser/prepare.py $work
+git clone -b gh-pages --single-branch https://github.com/wwwchangjin/jobinsight.git $site
+$env:VITE_BROWSER_CLASSROOM = "1"
+npm.cmd --prefix frontend run build -- --base=/jobinsight/ --outDir $site
+Remove-Item Env:VITE_BROWSER_CLASSROOM
+python scripts/build_pages.py "$work/runtime" $site data/classroom.db "$HOME/class-code.txt"
+git -C $site status --short
+```
+
+重建已有分支时沿用原访问码。发布前检查所列文件，勿将源数据库、访问码或工作目录直接提交到 Pages。项目本机运行和容器部署仍使用原有的 HTTP 服务。
 
 ### 长期稳定部署（Docker + 域名）
 

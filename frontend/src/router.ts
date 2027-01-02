@@ -1,8 +1,8 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, createWebHashHistory } from 'vue-router'
 import { authState, loadSession } from './auth'
 
 export const router = createRouter({
-  history: createWebHistory(),
+  history: import.meta.env.VITE_BROWSER_CLASSROOM === '1' ? createWebHashHistory(import.meta.env.BASE_URL) : createWebHistory(),
   routes: [
     { path: '/lab', name: 'lab', component: () => import('./views/LabView.vue') },
     { path: '/quality', name: 'quality', component: () => import('./views/QualityView.vue') },

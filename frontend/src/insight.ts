@@ -207,6 +207,7 @@ export interface Answer {
   signature: string
   dimensions: number
   aiStatus: string
+  aiSummary?: string
   citations: Citation[]
   highlights: { ref: number; quote: string; topic: string }[]
   points: { label: string; value: number; size: number; unit: string }[]

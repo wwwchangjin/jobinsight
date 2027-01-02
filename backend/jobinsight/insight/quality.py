@@ -30,7 +30,9 @@ def rows(catalog):
                 AND n.source=j.source AND n.job_id=j.job_id AND e.job_db_id=j.id
                 AND n.normalization_version=? AND n.prompt_version=e.prompt_version
                 AND (n.prompt_version='stage_f2_real_v2' OR
-                    (n.prompt_version='studio_rules_v1' AND ds.dataset_type='synthetic_demo'))
+                    (n.prompt_version='studio_rules_v1' AND ds.dataset_type='synthetic_demo') OR
+                     (n.prompt_version='classroom_rules_v1' AND j.source='beijing_open_20251201'
+                      AND ds.dataset_type='historical_open_data'))
             WHERE ds.display_allowed=1 ORDER BY j.id,n.id""",
             (NORMALIZATION_VERSION,),
         ).fetchall()
