@@ -1,0 +1,8 @@
+# 复制为 Caddyfile 并把域名改成实际域名；Caddy 会自动申请续期 HTTPS 证书。
+demo.example.com {
+	encode zstd gzip
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy 127.0.0.1:8787
+}

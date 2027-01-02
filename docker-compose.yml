@@ -1,0 +1,25 @@
+services:
+  jobinsight:
+    build:
+      context: .
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    image: jobinsight-public:latest
+    restart: unless-stopped
+    environment:
+      JOBINSIGHT_ALLOWED_HOSTS: ${JOBINSIGHT_ALLOWED_HOSTS:?请设置 JOBINSIGHT_ALLOWED_HOSTS 为公网域名}
+      JOBINSIGHT_FORWARDED_ALLOW_IPS: ${JOBINSIGHT_FORWARDED_ALLOW_IPS:-*}
+      JOBINSIGHT_ACCESS_LOG: ${JOBINSIGHT_ACCESS_LOG:-0}
+      PORT: 8787
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - jobinsight-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  jobinsight-data:

@@ -96,6 +96,25 @@ $env:PORT = "8787"
 - 公开演示库旁会生成 `data/public-showcase.db.career.db` 保存访问者账号、会话、评估和计划。重置演示时停止服务并删除这两个数据库文件后重新启动即可。
 - 前端独立部署时可用 `JOBINSIGHT_CORS_ORIGINS` 以逗号分隔追加允许的跨域来源；同源单进程部署无需配置。
 
+### 长期稳定部署（Docker + 域名）
+
+仓库提供多阶段 `Dockerfile`、`docker-compose.yml` 以及 `deploy/Caddyfile.example`、`deploy/nginx.conf.example`。镜像只包含 Python 运行时、后端代码、配置、合成数据源和前端构建产物，不包含 `.env`、本地数据库、采集器或测试；容器启动仍强制演示模式。
+
+在已安装 Docker 与 Compose 插件的服务器上，从仓库目录执行：
+
+```bash
+export JOBINSIGHT_ALLOWED_HOSTS="demo.example.com"
+docker compose up -d --build
+```
+
+- compose 只把容器 8787 端口发布到服务器回环地址 `127.0.0.1:8787`，需由 Caddy/Nginx 提供公网 HTTPS。复制 `deploy/Caddyfile.example` 或 `deploy/nginx.conf.example`，替换域名与证书路径，把域名 A 记录指向服务器并放行 80/443。Caddy 会自动申请证书；Nginx 示例需配合 certbot 等签发 `/etc/letsencrypt/live/` 证书。
+- 国内服务器构建慢时可先执行 `export PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`（或改用其他可信 PyPI 镜像）再构建；`docker build` 同样支持 `--build-arg PIP_INDEX_URL=...`。
+- 持久化：`jobinsight-data` 卷挂载到容器 `/data`，保存 `public-showcase.db` 和访问者个人数据 `public-showcase.db.career.db`；重启、重建镜像不会丢失。`docker compose down` 不删卷，只有 `down -v` 会删除。
+- 备份示例：`docker run --rm -v jobinsight-data:/data -v "$PWD/backup:/backup" alpine tar czf /backup/jobinsight-$(date +%F).tar.gz -C /data .`；恢复前先停止服务。
+- 更新：拉取代码后执行 `docker compose up -d --build`。
+- 云容器平台：直接使用仓库的 `Dockerfile`，将平台分配的域名填入 `JOBINSIGHT_ALLOWED_HOSTS`；平台若要求固定监听端口，设置 `PORT`（如 Hugging Face Spaces 为 `7860`）。只有把平台持久卷挂载到 `/data` 才能长期保留访问者账号；无持久卷的免费实例重启后会重置为合成演示数据。
+- 公网部署仍只允许纯合成演示库；不要在公开服务挂载真实来源数据库或配置服务端模型密钥。
+
 ## 个人档案和学习计划
 
 沿用 FastAPI、SQLite 和 Vue。启动步骤见下方。首次启动会在 API 岗位库旁建立独立的 `<库名>.career.db`，例如 `data/stage_c_demo.career.db`。该文件包含个人数据、会话摘要、评估、计划和向量。切换岗位库时会切换个人数据文件。备份时分别保管，勿提交或公开。
