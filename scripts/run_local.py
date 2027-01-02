@@ -30,12 +30,13 @@ PAGES = (
 )
 
 
-def site(application):
+def site(application, allowed_hosts=None):
     from fastapi.responses import FileResponse
     from fastapi.staticfiles import StaticFiles
     from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-    application.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+    hosts = list(allowed_hosts) if allowed_hosts is not None else ["127.0.0.1", "localhost", "testserver"]
+    application.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
     application.mount("/assets", StaticFiles(directory=FRONT / "assets"), name="assets")
 
     def index():

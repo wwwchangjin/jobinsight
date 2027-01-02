@@ -74,9 +74,12 @@ def create_app(
         version="0.3.0",
         description="Authorized recruitment analytics backed by SQLite.",
     )
+    extra_origins = [
+        origin.strip() for origin in os.getenv("JOBINSIGHT_CORS_ORIGINS", "").split(",") if origin.strip()
+    ]
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", *extra_origins],
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         expose_headers=["X-Search-Mode"],

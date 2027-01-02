@@ -431,7 +431,7 @@ DeepSeek 的耗时和 Token 来自历史 F2 调用记录，本次比较阶段只
 - 技能关联岗位列表未分页；数据质量接口与人工复核队列每次请求全量重算，大规模库下需要缓存。
 - 简历 OCR 仅支持 Windows；Linux 容器中图片与扫描 PDF 无法识别。
 - 账号体系尚无修改密码、找回密码、注销账号和登录失败限流；令牌保存在 `sessionStorage`。
-- 公网部署尚未提供：`run_local.py` 只监听回环地址，CORS 与 TrustedHost 写死本机来源；未有 Dockerfile、Nginx 配置或 CI 流程；采集 Agent 仅允许本机访问。
+- 公网演示已提供 `scripts/serve_public.py`（仅合成演示库、强制演示模式、校验允许的 Host），但仓库尚未提供 Dockerfile、Nginx 配置或 CI；本机启动器 `run_local.py` 仍只监听回环地址，采集 Agent 仅允许本机访问；尚无账号安全加固和访问限流。
 - 部分历史测试依赖本地未入库的 `data/processed/`、`reports/` 等文件，缺少时会自动跳过。
 
 ### 8.2 后续建议（尚未实现）
@@ -441,7 +441,7 @@ DeepSeek 的耗时和 Token 来自历史 F2 调用记录，本次比较阶段只
 - 完善技能本体、别名审核和跨职业分类，但避免未经验证的模糊合并。
 - 在人工复核队列基础上增加跨账号共享意见、一致性统计，以及字段级规则/LLM 自动冲突裁决。
 - 对 Prompt、模型版本和抽取一致性做更大规模消融实验。
-- 为公网演示补充 Dockerfile/Nginx/CI 配置，收紧 CORS 与账号安全，并只发布合成演示库。
+- 为公网演示补充 Dockerfile/Nginx/CI 配置，收紧账号安全与访问限流，并继续只发布合成演示库。
 - 问答增加可选向量检索与多轮追问；简历匹配加入可选偏好过滤与非 Windows OCR；学习计划增加版本回滚与导出；学习资源增加链接巡检。
 
 ## 9. 项目运行方法
@@ -504,6 +504,17 @@ npm run dev
 ```
 
 访问 `http://127.0.0.1:5173/`。前端默认调用 `http://127.0.0.1:8000/api`；需要修改时可设置 `VITE_API_BASE_URL`。
+
+公网演示单进程运行时，先完成前端构建，再通过 `scripts/serve_public.py` 暴露合成演示库：
+
+```powershell
+$env:JOBINSIGHT_ALLOWED_HOSTS = "your.domain.example,*.tunnelmole.net"
+$env:JOBINSIGHT_HOST = "0.0.0.0"
+$env:PORT = "8787"
+.\.venv\Scripts\python.exe scripts\serve_public.py
+```
+
+脚本强制演示模式并校验只含合成来源；公网监听必须显式允许 Host，建议放在 HTTPS 反向代理或隧道之后。
 
 ### 9.5 测试与构建
 

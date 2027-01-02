@@ -78,6 +78,24 @@ npm.cmd --prefix frontend run test:unit
 
 缺少本地研究数据（真实岗位库、`data/processed/`、`reports/` 冻结产物等）的测试会自动跳过，不会阻断干净仓库的全量测试。关闭测试终端可恢复原来的环境变量。构建独立 Windows x64 演示包时，在已完成前端构建的源码目录运行 `.\.venv\Scripts\python.exe scripts\build_portable.py dist\JobInsight-Windows-x64.zip`。请选择新文件名，脚本会拒绝覆盖已有压缩包。
 
+## 公网演示部署
+
+公网入口只使用合成演示库并强制演示模式：不读取 `.env`、移除服务端模型密钥、禁用真实来源采集 Agent，启动前用 `verify_demo` 校验数据库只含 `studio_synthetic`。
+
+```powershell
+npm.cmd --prefix frontend run build
+$env:JOBINSIGHT_ALLOWED_HOSTS = "your.domain.example,*.tunnelmole.net"
+$env:JOBINSIGHT_HOST = "0.0.0.0"
+$env:PORT = "8787"
+.\.venv\Scripts\python.exe scripts\serve_public.py
+```
+
+- 默认使用并自动构建 `data/public-showcase.db`；如通过 `JOBINSIGHT_PUBLIC_DB` 或 `--database` 指定其他路径，也只接受纯合成演示库，混有真实来源会拒绝启动。
+- 公网监听必须显式设置允许的 Host；只监听本机时默认仅允许 `127.0.0.1`/`localhost`，隧道域名仍需加入允许列表。`--forwarded-allow-ips` 默认为 `127.0.0.1`，仅在反向代理或隧道来自本机时信任 `X-Forwarded-*`。
+- 放在 Nginx/Caddy 后请终止 HTTPS 并转发到本机端口；也可用隧道临时公开，例如 `cloudflared tunnel --url http://127.0.0.1:8787` 或 `npx tunnelmole 8787`，再把分配的域名加入 `JOBINSIGHT_ALLOWED_HOSTS`（免费隧道可能有速率限制或提示页，长期部署建议使用有账号的固定隧道或容器/云主机）。
+- 公开演示库旁会生成 `data/public-showcase.db.career.db` 保存访问者账号、会话、评估和计划。重置演示时停止服务并删除这两个数据库文件后重新启动即可。
+- 前端独立部署时可用 `JOBINSIGHT_CORS_ORIGINS` 以逗号分隔追加允许的跨域来源；同源单进程部署无需配置。
+
 ## 个人档案和学习计划
 
 沿用 FastAPI、SQLite 和 Vue。启动步骤见下方。首次启动会在 API 岗位库旁建立独立的 `<库名>.career.db`，例如 `data/stage_c_demo.career.db`。该文件包含个人数据、会话摘要、评估、计划和向量。切换岗位库时会切换个人数据文件。备份时分别保管，勿提交或公开。
